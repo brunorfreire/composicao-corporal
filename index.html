@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Calculadoras Gratuitas de Saúde, Treino e Longevidade | Melhor Forma Play</title>
+  <meta name="description" content="Hub gratuito de calculadoras fitness baseadas em evidência científica: percentual de gordura corporal, TMB e calorias, proteína e água, 1RM e zonas de frequência cardíaca." />
+
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Calculadoras de Saúde, Treino e Longevidade | Melhor Forma Play" />
+  <meta property="og:description" content="Ferramentas gratuitas para medir percentual de gordura, gasto calórico, proteína diária, 1RM e zonas cardíacas com foco em resultados reais." />
+  <meta property="og:locale" content="pt_BR" />
+  <link rel="canonical" href="https://composicaocorporal.melhorformateam.com/" />
+  <meta property="og:url" content="https://composicaocorporal.melhorformateam.com/" />
+  <link rel="icon" type="image/svg+xml" href="/icon.svg" />
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "CollectionPage",
+    "name": "Calculadoras Gratuitas de Saúde, Treino e Longevidade — Melhor Forma Play",
+    "description": "Conjunto de calculadoras antropométricas, nutricionais e de prescrição de treino baseadas em equações validadas.",
+    "inLanguage": "pt-BR",
+    "mainEntity": {
+      "@type": "ItemList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Calculadora de Percentual de Gordura Corporal (Marinha dos EUA)", "url": "https://composicaocorporal.melhorformateam.com/gordura-corporal" },
+        { "@type": "ListItem", "position": 2, "name": "Calculadora de TMB e Gasto Calórico Diário (Mifflin-St Jeor)", "url": "https://composicaocorporal.melhorformateam.com/tmb" },
+        { "@type": "ListItem", "position": 3, "name": "Calculadora de Proteína e Hidratação Diária", "url": "https://composicaocorporal.melhorformateam.com/proteina-agua" },
+        { "@type": "ListItem", "position": 4, "name": "Calculadora de 1RM e Zonas de Carga", "url": "https://composicaocorporal.melhorformateam.com/1rm" },
+        { "@type": "ListItem", "position": 5, "name": "Calculadora de Zonas de Frequência Cardíaca (Tanaka e Karvonen)", "url": "https://composicaocorporal.melhorformateam.com/frequencia-cardiaca" }
+      ]
+    }
+  }
+  </script>
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            brand: { 50: '#ecfeff', 100: '#cffafe', 500: '#06b6d4', 600: '#0891b2', 700: '#0e7490', 900: '#164e63' }
+          }
+        }
+      }
+    };
+  </script>
+  <script>
+    (function () {
+      try {
+        var p = new URLSearchParams(window.location.search);
+        var t = p.get('tema');
+        var s = localStorage.getItem('bf_calc_theme');
+        var d = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+        if (t === 'dark' || (t !== 'light' && (s ? s === 'dark' : d))) document.documentElement.classList.add('dark');
+      } catch (e) {}
+    })();
+  </script>
+
+  <style>
+    .collapsible { display: grid; grid-template-rows: 0fr; opacity: 0; transition: grid-template-rows 0.3s ease, opacity 0.25s ease; }
+    .collapsible > .collapsible-inner { overflow: hidden; }
+    .collapsible.is-open { grid-template-rows: 1fr; opacity: 1; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 min-h-screen font-sans antialiased transition-colors duration-200">
+
+  <!-- Header -->
+  <header class="sticky top-0 z-30 backdrop-blur-md bg-white/90 dark:bg-slate-900/90 border-b border-slate-200 dark:border-slate-800">
+    <div class="max-w-3xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
+      <a href="/" class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-brand-500 to-teal-600 flex items-center justify-center text-white font-extrabold shadow-sm select-none">
+          MF
+        </div>
+        <div>
+          <h1 class="text-sm sm:text-base font-bold leading-tight tracking-tight">Avaliação Física</h1>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400">Saúde, Força &amp; Longevidade</p>
+        </div>
+      </a>
+
+      <div class="flex items-center gap-2">
+        <button id="toggleAdsBtn" type="button" aria-pressed="false"
+          class="text-xs font-medium px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition flex items-center gap-1.5"
+          title="Alternar visualização dos blocos de anúncios AdSense">
+          <span class="w-2 h-2 rounded-full bg-amber-400"></span>
+          <span class="hidden sm:inline">Preview Anúncios</span>
+          <span class="sm:hidden">Anúncios</span>
+        </button>
+
+        <button id="themeToggleBtn" type="button" aria-label="Alternar tema claro ou escuro"
+          class="p-2 rounded-lg border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+          <span id="themeIcon" aria-hidden="true">🌙</span>
+        </button>
+      </div>
+    </div>
+    <nav id="toolsSubNav" aria-label="Navegação entre calculadoras" class="border-t border-slate-100 dark:border-slate-800/80"></nav>
+  </header>
+
+  <main class="max-w-3xl mx-auto px-4 py-6 space-y-6">
+
+    <!-- AdSense Slot Topo -->
+    <section class="ad-slot hidden rounded-xl border-2 border-dashed border-amber-400/70 bg-amber-50/70 dark:bg-amber-950/20 p-4 text-center" data-ad-slot="top">
+      <p class="text-xs font-semibold uppercase tracking-wider text-amber-700 dark:text-amber-300">Espaço Google AdSense — Banner Superior (728x90 / Responsivo)</p>
+      <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">Configure seu ID em <code>tools-config.js</code> para ativar em todas as páginas.</p>
+    </section>
+
+    <!-- Hero -->
+    <section class="bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-800 p-6 sm:p-7">
+      <span class="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-brand-700 dark:text-brand-300 bg-brand-50 dark:bg-brand-900/40 px-3 py-1 rounded-full">
+        <span>✨</span> 100% Gratuito • Sem Cadastro
+      </span>
+      <h2 class="text-2xl sm:text-3xl font-black tracking-tight text-slate-900 dark:text-white mt-3 leading-tight">
+        Calculadoras Inteligentes para Treino, Nutrição e Longevidade
+      </h2>
+      <p class="text-sm sm:text-base text-slate-600 dark:text-slate-400 mt-2.5 leading-relaxed">
+        Ferramentas rápidas baseadas em equações científicas validadas. Suas medidas ficam salvas apenas no seu dispositivo e são reaproveitadas automaticamente entre uma calculadora e outra.
+      </p>
+
+      <!-- Resumo do Perfil Local (aparece automaticamente se o usuário já calculou alguma métrica) -->
+      <div id="profileSnapshot" class="hidden mt-5 pt-5 border-t border-slate-200 dark:border-slate-800">
+        <div class="flex items-center justify-between mb-2.5">
+          <p class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Seus Últimos Resultados Salvos</p>
+          <span class="text-[11px] text-emerald-600 dark:text-emerald-400 font-semibold">Sincronizado localmente</span>
+        </div>
+        <div id="profileMetricsGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5"></div>
+      </div>
+    </section>
+
+    <!-- Filtro de Categorias + Grid de Calculadoras -->
+    <section class="space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <h3 class="text-base sm:text-lg font-bold">Escolha sua Calculadora</h3>
+        <div class="flex flex-wrap gap-1.5" role="group" aria-label="Filtrar calculadoras por categoria">
+          <button type="button" data-filter="all" class="filter-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-900 text-white dark:bg-white dark:text-slate-900 transition">Todas (5)</button>
+          <button type="button" data-filter="composicao" class="filter-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition">Composição</button>
+          <button type="button" data-filter="nutricao" class="filter-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition">Nutrição</button>
+          <button type="button" data-filter="treino" class="filter-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition">Treino &amp; Cardio</button>
+        </div>
+      </div>
+
+      <div id="toolsGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-4"></div>
+    </section>
+
+    <!-- AdSense Slot Meio -->
+    <section class="ad-slot hidden rounded-xl border-2 border-dashed border-amber-400/70 bg-amber-50/70 dark:bg-amber-950/20 p-4 text-center" data-ad-slot="middle">
+      <p class="text-xs font-semibold uppercase tracking-wider text-amber-700 dark:text-amber-300">Espaço Google AdSense — Bloco In-Article / Retângulo (336x280)</p>
+      <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">Exibido automaticamente quando configurado em <code>tools-config.js</code>.</p>
+    </section>
+
+    <!-- CTA App (ocultado no ?modo=app) -->
+    <section id="appCtaCard" class="rounded-2xl bg-gradient-to-br from-slate-900 via-brand-900 to-teal-900 text-white p-6 shadow-md">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <span data-cta-badge class="inline-block text-[11px] font-bold uppercase tracking-wider bg-white/15 px-2.5 py-1 rounded-full mb-2">Melhor Forma Play 40+</span>
+          <h3 data-cta-title class="text-lg sm:text-xl font-extrabold leading-snug">Quer transformar esses números com um treino sob medida?</h3>
+          <p data-cta-desc class="text-sm text-slate-200 mt-1">Acesse treinos estruturados em vídeo, progressão inteligente de cargas e foco total em força, saúde articular e longevidade.</p>
+        </div>
+        <a data-cta-link href="https://treinos.melhorformateam.com" class="shrink-0 inline-flex items-center justify-center rounded-xl bg-brand-500 hover:bg-brand-600 text-white font-bold text-sm px-5 py-3 shadow transition">
+          Conhecer o App →
+        </a>
+      </div>
+    </section>
+
+    <!-- Guia de Ordem Recomendada + FAQ -->
+    <section class="bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-800 p-5 sm:p-6">
+      <h3 class="text-base sm:text-lg font-bold mb-4">Por onde começar? (Perguntas Frequentes)</h3>
+      <div class="divide-y divide-slate-200 dark:divide-slate-800">
+        <div class="py-3">
+          <button type="button" class="faq-btn w-full flex items-center justify-between gap-3 text-left font-semibold text-sm" aria-expanded="false">
+            <span>Qual é a melhor sequência para fazer minha avaliação completa?</span>
+            <span class="faq-icon text-slate-400 text-lg leading-none shrink-0">+</span>
+          </button>
+          <div class="collapsible">
+            <div class="collapsible-inner">
+              <p class="text-sm text-slate-600 dark:text-slate-400 pt-2 leading-relaxed">
+                Comece pela <strong>Calculadora de Percentual de Gordura</strong>. Com o resultado salvo automaticamente no seu navegador, abra a <strong>Calculadora de TMB</strong> (que já aproveita seu percentual para usar a fórmula de Katch-McArdle) e depois defina sua meta de <strong>Proteína &amp; Água</strong>. Para o treino em si, use <strong>1RM</strong> para cargas e <strong>Zonas de FC</strong> para o cardio.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <div class="py-3">
+          <button type="button" class="faq-btn w-full flex items-center justify-between gap-3 text-left font-semibold text-sm" aria-expanded="false">
+            <span>Meus dados pessoais são enviados para algum servidor?</span>
+            <span class="faq-icon text-slate-400 text-lg leading-none shrink-0">+</span>
+          </button>
+          <div class="collapsible">
+            <div class="collapsible-inner">
+              <p class="text-sm text-slate-600 dark:text-slate-400 pt-2 leading-relaxed">
+                Não. Todos os cálculos acontecem 100% no seu navegador e o histórico fica armazenado apenas localmente no seu dispositivo (<code>localStorage</code>), podendo ser apagado a qualquer momento.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <div class="py-3">
+          <button type="button" class="faq-btn w-full flex items-center justify-between gap-3 text-left font-semibold text-sm" aria-expanded="false">
+            <span>Essas ferramentas são indicadas para quem tem mais de 40 anos?</span>
+            <span class="faq-icon text-slate-400 text-lg leading-none shrink-0">+</span>
+          </button>
+          <div class="collapsible">
+            <div class="collapsible-inner">
+              <p class="text-sm text-slate-600 dark:text-slate-400 pt-2 leading-relaxed">
+                Sim! Todas foram calibradas pensando em longevidade: tabelas de gordura ajustadas por faixa etária (até 60+), metas de proteína que consideram prevenção da sarcopenia, zonas de frequência cardíaca pela equação de Tanaka (muito mais precisa após os 40 anos) e estimativa segura de 1RM sem precisar testar cargas máximas perigosas.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="text-center text-xs text-slate-500 dark:text-slate-400 pb-6">
+      Melhor Forma Play — Ferramentas educativas de saúde e desempenho. Não substituem orientação médica ou nutricional individualizada.
+    </footer>
+  </main>
+
+  <script src="/tools-config.js"></script>
+  <script src="/tools-shared.js"></script>
+  <script>
+    (() => {
+      'use strict';
+      const T = window.MFTools;
+      T.initShell('hub');
+
+      const cfg = T.getConfig();
+      const toolsGrid = document.getElementById('toolsGrid');
+      const filterBtns = document.querySelectorAll('.filter-btn');
+
+      function renderCards(filter = 'all') {
+        const list = filter === 'all' ? cfg.tools : cfg.tools.filter(t => t.category === filter);
+        toolsGrid.innerHTML = list.map(t => `
+          <a href="${T.escapeHtml(T.buildToolUrl(t.path))}"
+            class="group flex flex-col justify-between bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-sm hover:shadow-md hover:border-brand-500/70 transition">
+            <div>
+              <div class="flex items-center justify-between gap-3">
+                <div class="w-11 h-11 rounded-xl bg-gradient-to-br ${T.escapeHtml(t.accent)} text-white flex items-center justify-center text-lg font-extrabold shadow-sm">
+                  ${T.escapeHtml(t.icon)}
+                </div>
+                <span class="text-[11px] font-semibold uppercase tracking-wider px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
+                  ${T.escapeHtml(t.categoryLabel)}
+                </span>
+              </div>
+              <h4 class="text-lg font-extrabold text-slate-900 dark:text-white mt-4 group-hover:text-brand-600 dark:group-hover:text-brand-400 transition">
+                ${T.escapeHtml(t.title)}
+              </h4>
+              <p class="text-xs font-semibold text-brand-600 dark:text-brand-400 mt-0.5">${T.escapeHtml(t.formula)}</p>
+              <p class="text-sm text-slate-600 dark:text-slate-400 mt-2 leading-relaxed">${T.escapeHtml(t.description)}</p>
+            </div>
+            <div class="mt-4 pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs font-bold text-brand-600 dark:text-brand-400">
+              <span>Abrir calculadora</span>
+              <span class="group-hover:translate-x-1 transition-transform">→</span>
+            </div>
+          </a>
+        `).join('');
+      }
+
+      filterBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          const cat = btn.getAttribute('data-filter');
+          filterBtns.forEach(b => {
+            const active = b === btn;
+            b.className = active
+              ? 'filter-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-900 text-white dark:bg-white dark:text-slate-900 transition'
+              : 'filter-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition';
+          });
+          renderCards(cat);
+        });
+      });
+
+      renderCards('all');
+
+      // Renderiza resumo local se o usuário já calculou algo em qualquer calculadora
+      const profile = T.getProfile();
+      const metrics = [];
+      if (typeof profile.lastBodyFat === 'number') {
+        metrics.push({ label: 'Gordura Corporal', value: `${T.formatBR(profile.lastBodyFat)}%`, href: '/gordura-corporal', color: 'text-cyan-600 dark:text-cyan-400' });
+      }
+      if (typeof profile.lastTdee === 'number') {
+        metrics.push({ label: 'Gasto Diário', value: `${T.formatIntBR(profile.lastTdee)} kcal`, href: '/tmb', color: 'text-amber-600 dark:text-amber-400' });
+      }
+      if (typeof profile.lastProteinG === 'number') {
+        metrics.push({ label: 'Meta Proteína', value: `${T.formatIntBR(profile.lastProteinG)} g/dia`, href: '/proteina-agua', color: 'text-emerald-600 dark:text-emerald-400' });
+      }
+      if (typeof profile.lastMaxHr === 'number') {
+        metrics.push({ label: 'FC Máxima', value: `${T.formatIntBR(profile.lastMaxHr)} bpm`, href: '/frequencia-cardiaca', color: 'text-rose-600 dark:text-rose-400' });
+      }
+
+      if (metrics.length) {
+        document.getElementById('profileSnapshot').classList.remove('hidden');
+        document.getElementById('profileMetricsGrid').innerHTML = metrics.map(m => `
+          <a href="${T.escapeHtml(T.buildToolUrl(m.href))}" class="rounded-xl bg-slate-50 dark:bg-slate-800/60 hover:bg-slate-100 dark:hover:bg-slate-800 p-3 text-center transition">
+            <p class="text-[10px] font-semibold uppercase text-slate-500 dark:text-slate-400">${T.escapeHtml(m.label)}</p>
+            <p class="text-base font-extrabold mt-0.5 ${m.color}">${T.escapeHtml(m.value)}</p>
+          </a>
+        `).join('');
+      }
+    })();
+  </script>
+</body>
+</html>

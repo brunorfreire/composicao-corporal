@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Calculadora de Zonas de Frequência Cardíaca (Z1 a Z5) | Tanaka 40+ e Karvonen</title>
+  <meta name="description" content="Calcule sua Frequência Cardíaca Máxima e suas 5 zonas de treino cardíaco pela fórmula de Tanaka (mais precisa após os 40 anos) ou Karvonen com FC de repouso." />
+
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Calculadora de Zonas de Frequência Cardíaca | Melhor Forma Play" />
+  <meta property="og:description" content="Descubra sua Zona 2 ideal para longevidade e queima de gordura, além das zonas Z1 a Z5 de treino cardiovascular." />
+  <meta property="og:locale" content="pt_BR" />
+  <link rel="canonical" href="https://composicaocorporal.melhorformateam.com/frequencia-cardiaca" />
+  <meta property="og:url" content="https://composicaocorporal.melhorformateam.com/frequencia-cardiaca" />
+  <link rel="icon" type="image/svg+xml" href="/icon.svg" />
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "Por que usar a fórmula de Tanaka em vez de 220 menos a idade?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "A fórmula de Tanaka (208 − 0,7 × idade) foi validada em estudos modernos e evita subestimar a frequência cardíaca máxima de adultos acima de 40 anos, algo comum na fórmula clássica 220 − idade."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "O que é o método de Karvonen (Reserva Cardíaca)?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Quando você informa sua frequência cardíaca de repouso (medida ao acordar), o método de Karvonen calcula as zonas com base na sua reserva cardíaca (FC Máx − FC Repouso), personalizando os batimentos conforme seu nível atual de condicionamento."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Por que a Zona 2 é tão recomendada para saúde e longevidade?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "O treino em Zona 2 (60% a 70%, ritmo conversacional sustentado) melhora a saúde mitocondrial, a sensibilidade à insulina e a capacidade aeróbica com baixo desgaste articular e rápida recuperação."
+        }
+      }
+    ]
+  }
+  </script>
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            brand: { 50: '#ecfeff', 100: '#cffafe', 500: '#06b6d4', 600: '#0891b2', 700: '#0e7490', 900: '#164e63' }
+          }
+        }
+      }
+    };
+  </script>
+  <script>
+    (function () {
+      try {
+        var p = new URLSearchParams(window.location.search);
+        var t = p.get('tema');
+        var s = localStorage.getItem('bf_calc_theme');
+        var d = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+        if (t === 'dark' || (t !== 'light' && (s ? s === 'dark' : d))) document.documentElement.classList.add('dark');
+      } catch (e) {}
+    })();
+  </script>
+
+  <style>
+    .collapsible { display: grid; grid-template-rows: 0fr; opacity: 0; transition: grid-template-rows 0.3s ease, opacity 0.25s ease; }
+    .collapsible > .collapsible-inner { overflow: hidden; }
+    .collapsible.is-open { grid-template-rows: 1fr; opacity: 1; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 min-h-screen font-sans antialiased transition-colors duration-200">
+
+  <header class="sticky top-0 z-30 backdrop-blur-md bg-white/90 dark:bg-slate-900/90 border-b border-slate-200 dark:border-slate-800">
+    <div class="max-w-3xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-rose-500 to-pink-600 flex items-center justify-center text-white font-bold shadow-sm select-none" aria-hidden="true">
+          ❤️
+        </div>
+        <div>
+          <h1 class="text-sm sm:text-base font-bold leading-tight tracking-tight">Zonas de Frequência Cardíaca</h1>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400">Tanaka 40+ &amp; Karvonen</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button id="toggleAdsBtn" type="button" aria-pressed="false"
+          class="text-xs font-medium px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition flex items-center gap-1.5">
+          <span class="w-2 h-2 rounded-full bg-amber-400"></span>
+          <span class="hidden sm:inline">Preview Anúncios</span>
+          <span class="sm:hidden">Anúncios</span>
+        </button>
+
+        <button id="themeToggleBtn" type="button" aria-label="Alternar tema claro ou escuro"
+          class="p-2 rounded-lg border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+          <span id="themeIcon" aria-hidden="true">🌙</span>
+        </button>
+      </div>
+    </div>
+    <nav id="toolsSubNav" aria-label="Navegação entre calculadoras" class="border-t border-slate-100 dark:border-slate-800/80"></nav>
+  </header>
+
+  <main class="max-w-3xl mx-auto px-4 py-6 space-y-6">
+
+    <section class="ad-slot hidden rounded-xl border-2 border-dashed border-amber-400/70 bg-amber-50/70 dark:bg-amber-950/20 p-4 text-center" data-ad-slot="top">
+      <p class="text-xs font-semibold uppercase tracking-wider text-amber-700 dark:text-amber-300">Espaço Google AdSense — Banner Superior (728x90 / Responsivo)</p>
+      <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">Gerenciado centralmente em <code>tools-config.js</code>.</p>
+    </section>
+
+    <!-- Formulário -->
+    <section class="bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-800 p-5 sm:p-6">
+      <div class="mb-5">
+        <h2 class="text-xl sm:text-2xl font-extrabold tracking-tight text-slate-900 dark:text-white">
+          Calcule suas 5 Zonas de Treino Cardíaco
+        </h2>
+        <p class="text-sm text-slate-600 dark:text-slate-400 mt-1.5">
+          Use a equação moderna de Tanaka (ideal para adultos 40+) ou informe sua FC de repouso para ativar o método avançado de Karvonen.
+        </p>
+      </div>
+
+      <form id="hrForm" class="space-y-4" novalidate>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label for="age" class="block text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400 mb-1.5">Idade (anos)</label>
+            <input id="age" type="text" inputmode="numeric" autocomplete="off" placeholder="Ex: 46" required
+              class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-2.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-brand-500" />
+          </div>
+
+          <div>
+            <label for="restingHr" class="block text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400 mb-1.5">
+              FC de Repouso (bpm) <span class="font-normal normal-case text-slate-400">(opcional — ativa Karvonen)</span>
+            </label>
+            <div class="relative">
+              <input id="restingHr" type="text" inputmode="numeric" autocomplete="off" placeholder="Ex: 62"
+                class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-2.5 pr-12 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-brand-500" />
+              <span class="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-slate-400 font-semibold pointer-events-none">bpm</span>
+            </div>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">Meça pela manhã ao acordar ou confira no smartwatch.</p>
+          </div>
+        </div>
+
+        <div id="errorBox" role="alert" aria-live="assertive"
+          class="hidden rounded-xl bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-800 px-4 py-3 text-sm text-red-700 dark:text-red-300"></div>
+
+        <div class="flex flex-col sm:flex-row gap-3 pt-2">
+          <button type="submit"
+            class="flex-1 rounded-xl bg-gradient-to-r from-rose-600 to-pink-600 hover:from-rose-700 hover:to-pink-700 text-white font-bold py-3 px-6 shadow-sm transition active:scale-[0.99]">
+            Calcular Zonas Cardíacas
+          </button>
+          <button type="button" id="resetBtn"
+            class="rounded-xl border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 px-5 py-3 text-sm font-semibold transition">
+            Limpar
+          </button>
+        </div>
+      </form>
+    </section>
+
+    <!-- Resultados -->
+    <section id="resultSection" aria-live="polite" class="hidden space-y-5">
+      <div class="bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-800 p-5 sm:p-6 space-y-5">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-center">
+          <div class="rounded-2xl bg-rose-50/70 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-800/60 p-4">
+            <span class="text-xs font-semibold uppercase tracking-wider text-rose-700 dark:text-rose-300">FC Máxima Estimada (Tanaka)</span>
+            <p id="maxHrVal" class="text-4xl font-black text-rose-600 dark:text-rose-400 mt-1 tabular-nums">-- bpm</p>
+            <p id="classicCompare" class="text-[11px] text-slate-500 dark:text-slate-400 mt-1"></p>
+          </div>
+
+          <div class="rounded-2xl bg-emerald-50/70 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800/60 p-4">
+            <span class="text-xs font-semibold uppercase tracking-wider text-emerald-700 dark:text-emerald-300">Zona 2 (Ouro para Longevidade)</span>
+            <p id="zone2Highlight" class="text-3xl sm:text-4xl font-black text-emerald-600 dark:text-emerald-400 mt-1 tabular-nums">-- bpm</p>
+            <p id="methodUsedBadge" class="text-[11px] font-semibold text-slate-600 dark:text-slate-300 mt-1"></p>
+          </div>
+        </div>
+
+        <!-- 5 Zonas detalhadas -->
+        <div id="zonesList" class="space-y-2.5"></div>
+
+        <div class="flex flex-wrap items-center justify-center gap-2.5 pt-1">
+          <button id="copyResultBtn" type="button"
+            class="inline-flex items-center gap-2 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 font-semibold text-sm px-4 py-2.5 hover:opacity-90 transition">
+            <span aria-hidden="true">📋</span>
+            <span id="copyResultText">Copiar Zonas</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- CTA App -->
+      <div id="appCtaCard" class="rounded-2xl bg-gradient-to-br from-slate-900 via-brand-900 to-teal-900 text-white p-6 shadow-md">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <span data-cta-badge class="inline-block text-[11px] font-bold uppercase tracking-wider bg-white/15 px-2.5 py-1 rounded-full mb-2">Melhor Forma Play 40+</span>
+            <h3 data-cta-title class="text-lg sm:text-xl font-extrabold leading-snug">Combine cardio em Zona 2 com treino de força</h3>
+            <p data-cta-desc class="text-sm text-slate-200 mt-1">A combinação de força muscular + condicionamento aeróbico é o pilar número 1 da longevidade saudável.</p>
+          </div>
+          <a data-cta-link href="https://treinos.melhorformateam.com" class="shrink-0 inline-flex items-center justify-center rounded-xl bg-brand-500 hover:bg-brand-600 text-white font-bold text-sm px-5 py-3 shadow transition">
+            Conhecer o App →
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <section class="ad-slot hidden rounded-xl border-2 border-dashed border-amber-400/70 bg-amber-50/70 dark:bg-amber-950/20 p-4 text-center" data-ad-slot="middle">
+      <p class="text-xs font-semibold uppercase tracking-wider text-amber-700 dark:text-amber-300">Espaço Google AdSense — Bloco In-Article / Retângulo (336x280)</p>
+      <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">Gerenciado centralmente em <code>tools-config.js</code>.</p>
+    </section>
+
+    <section id="relatedToolsSection"></section>
+
+    <!-- FAQ -->
+    <section class="bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-800 p-5 sm:p-6">
+      <h3 class="text-base sm:text-lg font-bold mb-4">Perguntas Frequentes</h3>
+      <div class="divide-y divide-slate-200 dark:divide-slate-800">
+        <div class="py-3">
+          <button type="button" class="faq-btn w-full flex items-center justify-between gap-3 text-left font-semibold text-sm" aria-expanded="false">
+            <span>Por que usar Tanaka (208 − 0,7 × idade) em vez de 220 − idade?</span>
+            <span class="faq-icon text-slate-400 text-lg leading-none shrink-0">+</span>
+          </button>
+          <div class="collapsible">
+            <div class="collapsible-inner">
+              <p class="text-sm text-slate-600 dark:text-slate-400 pt-2 leading-relaxed">
+                A velha fórmula <code>220 − idade</code> tende a subestimar a FC máxima a partir dos 40 anos. A equação de Tanaka (2001) foi validada em meta-análise com milhares de adultos e entrega zonas muito mais realistas.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <div class="py-3">
+          <button type="button" class="faq-btn w-full flex items-center justify-between gap-3 text-left font-semibold text-sm" aria-expanded="false">
+            <span>Quem usa betabloqueadores ou medicação cardíaca deve usar essas zonas?</span>
+            <span class="faq-icon text-slate-400 text-lg leading-none shrink-0">+</span>
+          </button>
+          <div class="collapsible">
+            <div class="collapsible-inner">
+              <p class="text-sm text-slate-600 dark:text-slate-400 pt-2 leading-relaxed">
+                Medicamentos que alteram a frequência cardíaca (como betabloqueadores) reduzem os batimentos máximos. Nesses casos, prefira acompanhar o esforço pela <strong>Escala de Percepção de Esforço (RPE / teste da fala)</strong> e siga orientação do seu cardiologista.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="text-center text-xs text-slate-500 dark:text-slate-400 pb-6">
+      Estimativa educativa baseada em Tanaka (2001) e Karvonen. Em caso de sintomas ou condições cardíacas, consulte seu médico antes de treinar em zonas intensas.
+    </footer>
+  </main>
+
+  <script src="/tools-config.js"></script>
+  <script src="/tools-shared.js"></script>
+  <script>
+    (() => {
+      'use strict';
+      const T = window.MFTools;
+      T.initShell('frequencia-cardiaca');
+
+      const formEl = document.getElementById('hrForm');
+      const ageEl = document.getElementById('age');
+      const restingHrEl = document.getElementById('restingHr');
+      const errorBox = document.getElementById('errorBox');
+      const resultSection = document.getElementById('resultSection');
+      const copyResultBtn = document.getElementById('copyResultBtn');
+      const copyResultText = document.getElementById('copyResultText');
+
+      const profile = T.getProfile();
+      if (typeof profile.age === 'number') ageEl.value = String(profile.age);
+      if (typeof profile.restingHr === 'number') restingHrEl.value = String(profile.restingHr);
+
+      function showError(msg) {
+        errorBox.textContent = msg;
+        errorBox.classList.remove('hidden');
+      }
+      function hideError() {
+        errorBox.textContent = '';
+        errorBox.classList.add('hidden');
+      }
+
+      const ZONE_DEFS = [
+        { id: 'Z1', name: 'Recuperação Ativa', min: 0.50, max: 0.60, bar: 'bg-sky-400', badge: 'bg-sky-100 text-sky-800 dark:bg-sky-900/50 dark:text-sky-300', desc: 'Caminhada leve, aquecimento e desaquecimento. Conversa totalmente fluida.' },
+        { id: 'Z2', name: 'Base Aeróbica & Longevidade', min: 0.60, max: 0.70, bar: 'bg-emerald-500', badge: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/50 dark:text-emerald-300', desc: 'Caminhada acelerada, bike ou trote leve. Você consegue falar frases curtas; ouro para mitocôndrias e queima de gordura.' },
+        { id: 'Z3', name: 'Aeróbico Moderado (Tempo)', min: 0.70, max: 0.80, bar: 'bg-amber-400', badge: 'bg-amber-100 text-amber-800 dark:bg-amber-900/50 dark:text-amber-300', desc: 'Ritmo sustentado desafiador. Melhora eficiência cardiovascular e resistência.' },
+        { id: 'Z4', name: 'Limiar Anaeróbico', min: 0.80, max: 0.90, bar: 'bg-orange-500', badge: 'bg-orange-100 text-orange-800 dark:bg-orange-900/50 dark:text-orange-300', desc: 'Intervalados fortes (HIIT). Respiração ofegante, melhora rápida do VO2máx.' },
+        { id: 'Z5', name: 'Esforço Máximo', min: 0.90, max: 1.00, bar: 'bg-rose-600', badge: 'bg-rose-100 text-rose-800 dark:bg-rose-900/50 dark:text-rose-300', desc: 'Tiros muito curtos de potência máxima. Reservado a praticantes bem condicionados.' }
+      ];
+
+      let lastCalc = null;
+
+      formEl.addEventListener('submit', (e) => {
+        e.preventDefault();
+        hideError();
+
+        const age = T.parseNum(ageEl.value);
+        const rawRest = restingHrEl.value.trim();
+        const restingHr = rawRest ? T.parseNum(rawRest) : NaN;
+
+        if (isNaN(age) || age < 14 || age > 100) return showError('Informe uma idade válida (entre 14 e 100 anos).');
+        if (rawRest && (isNaN(restingHr) || restingHr < 35 || restingHr > 120)) {
+          return showError('Informe uma FC de repouso válida (entre 35 e 120 bpm) ou deixe em branco.');
+        }
+
+        const maxHr = Math.round(208 - 0.7 * age);
+        const classicHr = Math.round(220 - age);
+        const useKarvonen = !isNaN(restingHr);
+
+        if (useKarvonen && restingHr >= maxHr - 30) {
+          return showError('A FC de repouso informada está muito próxima da FC máxima estimada. Verifique o valor.');
+        }
+
+        const zones = ZONE_DEFS.map(z => {
+          const low = useKarvonen
+            ? Math.round((maxHr - restingHr) * z.min + restingHr)
+            : Math.round(maxHr * z.min);
+          const high = useKarvonen
+            ? Math.round((maxHr - restingHr) * z.max + restingHr)
+            : Math.round(maxHr * z.max);
+          return { ...z, low, high };
+        });
+
+        document.getElementById('maxHrVal').textContent = `${maxHr} bpm`;
+        document.getElementById('classicCompare').textContent = `Referência clássica (220 − idade): ${classicHr} bpm`;
+        document.getElementById('zone2Highlight').textContent = `${zones[1].low}–${zones[1].high} bpm`;
+        document.getElementById('methodUsedBadge').textContent = useKarvonen
+          ? `Método Karvonen (FC Repouso: ${Math.round(restingHr)} bpm)`
+          : 'Método Tanaka (% da FC Máxima)';
+
+        document.getElementById('zonesList').innerHTML = zones.map(z => `
+          <div class="rounded-xl border ${z.id === 'Z2' ? 'border-emerald-300 dark:border-emerald-700/70 bg-emerald-50/40 dark:bg-emerald-950/20' : 'border-slate-200 dark:border-slate-800'} p-3.5 sm:p-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="text-xs font-extrabold px-2.5 py-0.5 rounded-full ${z.badge}">${z.id} • ${Math.round(z.min * 100)}–${Math.round(z.max * 100)}%</span>
+                <span class="text-sm font-bold text-slate-900 dark:text-white">${z.name}</span>
+              </div>
+              <span class="text-base font-black tabular-nums text-slate-900 dark:text-white">${z.low} – ${z.high} bpm</span>
+            </div>
+            <div class="w-full h-1.5 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden mt-2.5">
+              <div class="h-full ${z.bar} rounded-full" style="width: ${Math.round(z.max * 100)}%"></div>
+            </div>
+            <p class="text-xs text-slate-600 dark:text-slate-400 mt-2 leading-relaxed">${z.desc}</p>
+          </div>
+        `).join('');
+
+        lastCalc = { maxHr, useKarvonen, restingHr: useKarvonen ? Math.round(restingHr) : null, zones };
+
+        const patch = { age: Math.round(age), lastMaxHr: maxHr };
+        if (useKarvonen) patch.restingHr = Math.round(restingHr);
+        T.saveProfilePatch(patch);
+
+        copyResultText.textContent = 'Copiar Zonas';
+        resultSection.classList.remove('hidden');
+        resultSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+
+      document.getElementById('resetBtn').addEventListener('click', () => {
+        formEl.reset();
+        hideError();
+        lastCalc = null;
+        resultSection.classList.add('hidden');
+      });
+
+      copyResultBtn.addEventListener('click', async () => {
+        if (!lastCalc) return;
+        const lines = [
+          `❤️ Zonas de Frequência Cardíaca — Melhor Forma Play`,
+          `• FC Máxima (Tanaka): ${lastCalc.maxHr} bpm${lastCalc.useKarvonen ? ` | FC Repouso: ${lastCalc.restingHr} bpm (Karvonen)` : ''}`,
+          ...lastCalc.zones.map(z => `• ${z.id} (${z.name}): ${z.low}–${z.high} bpm`)
+        ];
+        if (await T.copyText(lines.join('\n'))) {
+          copyResultText.textContent = '✓ Copiado!';
+          setTimeout(() => { copyResultText.textContent = 'Copiar Zonas'; }, 2500);
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

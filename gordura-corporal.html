@@ -1,0 +1,849 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Calculadora Inteligente de Percentual de Gordura Corporal | Método Marinha EUA</title>
+  <meta name="description" content="Calcule seu percentual de gordura corporal, massa magra, massa gorda e IMC em segundos pelo método oficial da Marinha dos EUA. Acompanhe sua evolução com gráfico interativo." />
+
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Calculadora de Percentual de Gordura Corporal | Método Marinha EUA" />
+  <meta property="og:description" content="Estime seu percentual de gordura, massa magra, massa gorda e acompanhe sua evolução com gráfico interativo." />
+  <meta property="og:locale" content="pt_BR" />
+  <link rel="canonical" href="https://composicaocorporal.melhorformateam.com/gordura-corporal" />
+  <meta property="og:url" content="https://composicaocorporal.melhorformateam.com/gordura-corporal" />
+  <link rel="icon" type="image/svg+xml" href="/icon.svg" />
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "Como funciona o Método da Marinha dos EUA?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Desenvolvido pela Marinha norte-americana (equação de Hodgdon & Beckett), o método estima o percentual de gordura corporal a partir da relação entre altura e circunferências corporais (abdômen e pescoço para homens; cintura, quadril e pescoço para mulheres)."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Como tirar as medidas corretamente com fita métrica?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Meça sempre no mesmo horário (preferencialmente em jejum pela manhã), mantendo a fita paralela ao chão, firme mas sem comprimir a pele. No abdômen, expire naturalmente sem encolher a barriga."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "De quanto em quanto tempo devo recalcular?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "O ideal é repetir a medição a cada 2 a 4 semanas. Mudanças na composição corporal acontecem de forma gradual; medir todos os dias pode gerar distorções por retenção hídrica."
+        }
+      }
+    ]
+  }
+  </script>
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            brand: { 50: '#ecfeff', 100: '#cffafe', 500: '#06b6d4', 600: '#0891b2', 700: '#0e7490', 900: '#164e63' }
+          }
+        }
+      }
+    };
+  </script>
+  <script>
+    (function () {
+      try {
+        var p = new URLSearchParams(window.location.search);
+        var t = p.get('tema');
+        var s = localStorage.getItem('bf_calc_theme');
+        var d = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+        if (t === 'dark' || (t !== 'light' && (s ? s === 'dark' : d))) document.documentElement.classList.add('dark');
+      } catch (e) {}
+    })();
+  </script>
+
+  <style>
+    .collapsible { display: grid; grid-template-rows: 0fr; opacity: 0; transition: grid-template-rows 0.3s ease, opacity 0.25s ease; }
+    .collapsible > .collapsible-inner { overflow: hidden; }
+    .collapsible.is-open { grid-template-rows: 1fr; opacity: 1; }
+    .collapsible:not(.is-open) { pointer-events: none; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 min-h-screen font-sans antialiased transition-colors duration-200">
+
+  <!-- Top Bar -->
+  <header class="sticky top-0 z-30 backdrop-blur-md bg-white/90 dark:bg-slate-900/90 border-b border-slate-200 dark:border-slate-800">
+    <div class="max-w-3xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-brand-500 to-teal-600 flex items-center justify-center text-white font-bold shadow-sm select-none" aria-hidden="true">
+          %
+        </div>
+        <div>
+          <h1 class="text-sm sm:text-base font-bold leading-tight tracking-tight">Calculadora de Gordura</h1>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400">Método Marinha dos EUA</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button id="toggleAdsBtn" type="button" aria-pressed="false"
+          class="text-xs font-medium px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition flex items-center gap-1.5"
+          title="Alternar visualização dos blocos de anúncios AdSense">
+          <span class="w-2 h-2 rounded-full bg-amber-400"></span>
+          <span class="hidden sm:inline">Preview Anúncios</span>
+          <span class="sm:hidden">Anúncios</span>
+        </button>
+
+        <button id="themeToggleBtn" type="button" aria-label="Alternar tema claro ou escuro"
+          class="p-2 rounded-lg border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+          <span id="themeIcon" aria-hidden="true">🌙</span>
+        </button>
+      </div>
+    </div>
+    <nav id="toolsSubNav" aria-label="Navegação entre calculadoras" class="border-t border-slate-100 dark:border-slate-800/80"></nav>
+  </header>
+
+  <main class="max-w-3xl mx-auto px-4 py-6 space-y-6">
+
+    <!-- AdSense Slot 1 -->
+    <section class="ad-slot hidden rounded-xl border-2 border-dashed border-amber-400/70 bg-amber-50/70 dark:bg-amber-950/20 p-4 text-center" data-ad-slot="top">
+      <p class="text-xs font-semibold uppercase tracking-wider text-amber-700 dark:text-amber-300">Espaço Google AdSense — Banner Superior (728x90 / Responsivo)</p>
+      <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">Ative centralmente em <code>tools-config.js</code> quando sua conta for aprovada.</p>
+    </section>
+
+    <!-- Formulário Principal -->
+    <section class="bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-800 p-5 sm:p-6">
+      <div class="mb-5">
+        <h2 class="text-xl sm:text-2xl font-extrabold tracking-tight text-slate-900 dark:text-white">
+          Calcule seu Percentual de Gordura Corporal
+        </h2>
+        <p class="text-sm text-slate-600 dark:text-slate-400 mt-1.5">
+          Preencha suas medidas com uma fita métrica. Seus resultados ficam salvos apenas no seu dispositivo e ajudam a personalizar as demais calculadoras.
+        </p>
+      </div>
+
+      <form id="bfForm" class="space-y-4" novalidate>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label for="gender" class="block text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400 mb-1.5">Gênero</label>
+            <select id="gender" required
+              class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-2.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-brand-500">
+              <option value="male">Masculino</option>
+              <option value="female">Feminino</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="ageGroup" class="block text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400 mb-1.5">Faixa Etária</label>
+            <select id="ageGroup" required
+              class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-2.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-brand-500">
+              <option value="18-29">18 a 29 anos</option>
+              <option value="30-39">30 a 39 anos</option>
+              <option value="40-49" selected>40 a 49 anos</option>
+              <option value="50-59">50 a 59 anos</option>
+              <option value="60+">60 anos ou mais</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div>
+            <label for="height" class="block text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400 mb-1.5">Altura (cm)</label>
+            <div class="relative">
+              <input id="height" type="text" inputmode="decimal" autocomplete="off" placeholder="Ex: 175 ou 1,75" required
+                aria-describedby="heightHint"
+                class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-2.5 pr-10 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-brand-500" />
+              <span class="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-slate-400 font-semibold pointer-events-none">cm</span>
+            </div>
+            <p id="heightHint" class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">Converte 1,75 para 175 automaticamente.</p>
+          </div>
+
+          <div>
+            <label for="waist" class="block text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400 mb-1.5">Abdômen / Cintura (cm)</label>
+            <div class="relative">
+              <input id="waist" type="text" inputmode="decimal" autocomplete="off" placeholder="Ex: 90" required
+                aria-describedby="waistHint"
+                class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-2.5 pr-10 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-brand-500" />
+              <span class="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-slate-400 font-semibold pointer-events-none">cm</span>
+            </div>
+            <p id="waistHint" class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">Homens: na linha do umbigo.</p>
+          </div>
+
+          <div>
+            <label for="neck" class="block text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400 mb-1.5">Pescoço (cm)</label>
+            <div class="relative">
+              <input id="neck" type="text" inputmode="decimal" autocomplete="off" placeholder="Ex: 40" required
+                aria-describedby="neckHint"
+                class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-2.5 pr-10 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-brand-500" />
+              <span class="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-slate-400 font-semibold pointer-events-none">cm</span>
+            </div>
+            <p id="neckHint" class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">Abaixo do pomo de Adão.</p>
+          </div>
+        </div>
+
+        <!-- Quadril (Feminino) -->
+        <div id="hipWrapper" class="collapsible" aria-hidden="true">
+          <div class="collapsible-inner">
+            <div class="pt-1 pb-0.5">
+              <label for="hip" class="block text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400 mb-1.5">Quadril (cm) — Obrigatório para Mulheres</label>
+              <div class="relative max-w-xs">
+                <input id="hip" type="text" inputmode="decimal" autocomplete="off" placeholder="Ex: 98" disabled
+                  aria-describedby="hipHint"
+                  class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-2.5 pr-10 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-brand-500" />
+                <span class="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-slate-400 font-semibold pointer-events-none">cm</span>
+              </div>
+              <p id="hipHint" class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">Meça na parte mais larga do quadril/glúteos.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Peso Opcional -->
+        <div class="pt-1">
+          <label for="weight" class="block text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400 mb-1.5">
+            Peso Corporal (kg) <span class="font-normal normal-case text-slate-400">(opcional — libera Massa Magra, Massa Gorda e IMC)</span>
+          </label>
+          <div class="relative max-w-xs">
+            <input id="weight" type="text" inputmode="decimal" autocomplete="off" placeholder="Ex: 85,5"
+              class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-2.5 pr-10 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-brand-500" />
+            <span class="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-slate-400 font-semibold pointer-events-none">kg</span>
+          </div>
+        </div>
+
+        <div id="errorBox" role="alert" aria-live="assertive"
+          class="hidden rounded-xl bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-800 px-4 py-3 text-sm text-red-700 dark:text-red-300"></div>
+
+        <div class="flex flex-col sm:flex-row gap-3 pt-2">
+          <button type="submit"
+            class="flex-1 rounded-xl bg-gradient-to-r from-brand-600 to-teal-600 hover:from-brand-700 hover:to-teal-700 text-white font-bold py-3 px-6 shadow-sm transition active:scale-[0.99]">
+            Calcular Percentual de Gordura
+          </button>
+          <button type="button" id="resetBtn"
+            class="rounded-xl border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 px-5 py-3 text-sm font-semibold transition">
+            Limpar
+          </button>
+        </div>
+      </form>
+    </section>
+
+    <!-- Painel de Resultados -->
+    <section id="resultSection" aria-live="polite" class="hidden space-y-5">
+      <div class="bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-800 p-5 sm:p-6">
+        <div class="text-center">
+          <span class="text-xs font-semibold uppercase tracking-widest text-slate-500 dark:text-slate-400">Seu Percentual de Gordura</span>
+          <div id="bfValue" class="text-5xl sm:text-6xl font-black tracking-tight mt-1 text-slate-900 dark:text-white">--%</div>
+          <div id="bfBadge" class="inline-flex items-center gap-1.5 mt-3 px-4 py-1.5 rounded-full text-sm font-bold">--</div>
+          <p id="bfFeedback" class="text-sm text-slate-600 dark:text-slate-300 mt-3 max-w-xl mx-auto leading-relaxed"></p>
+        </div>
+
+        <div class="mt-6">
+          <div class="relative h-3.5 rounded-full overflow-hidden grid grid-cols-5">
+            <div class="bg-sky-400"></div>
+            <div class="bg-emerald-500"></div>
+            <div class="bg-teal-500"></div>
+            <div class="bg-amber-400"></div>
+            <div class="bg-rose-500"></div>
+            <div id="gaugeMarker"
+              class="absolute top-0 bottom-0 w-2 -ml-1 bg-slate-900 dark:bg-white ring-2 ring-white dark:ring-slate-900 rounded-full transition-all duration-500"
+              style="left: 50%;"></div>
+          </div>
+          <div class="grid grid-cols-5 text-center text-[10px] sm:text-[11px] font-medium text-slate-500 dark:text-slate-400 mt-1.5">
+            <span>Atleta</span>
+            <span>Bom</span>
+            <span>Normal</span>
+            <span>Elevado</span>
+            <span>Muito Elev.</span>
+          </div>
+        </div>
+
+        <div id="extraMetrics" class="hidden mt-6 pt-5 border-t border-slate-200 dark:border-slate-800 space-y-2.5">
+          <div class="grid grid-cols-3 gap-2.5 sm:gap-3">
+            <div class="rounded-xl bg-slate-50 dark:bg-slate-800/60 p-3 text-center">
+              <p class="text-[10px] sm:text-[11px] font-semibold uppercase text-slate-500 dark:text-slate-400">Massa Magra</p>
+              <p id="leanMassVal" class="text-base sm:text-xl font-extrabold text-emerald-600 dark:text-emerald-400 mt-0.5">-- kg</p>
+            </div>
+            <div class="rounded-xl bg-slate-50 dark:bg-slate-800/60 p-3 text-center">
+              <p class="text-[10px] sm:text-[11px] font-semibold uppercase text-slate-500 dark:text-slate-400">Massa Gorda</p>
+              <p id="fatMassVal" class="text-base sm:text-xl font-extrabold text-amber-600 dark:text-amber-400 mt-0.5">-- kg</p>
+            </div>
+            <div class="rounded-xl bg-slate-50 dark:bg-slate-800/60 p-3 text-center">
+              <p class="text-[10px] sm:text-[11px] font-semibold uppercase text-slate-500 dark:text-slate-400">IMC</p>
+              <p id="bmiVal" class="text-base sm:text-xl font-extrabold text-brand-600 dark:text-brand-400 mt-0.5">--</p>
+              <p id="bmiLabel" class="text-[10px] font-medium text-slate-500 dark:text-slate-400 mt-0.5"></p>
+            </div>
+          </div>
+          <p class="text-[11px] text-center text-slate-500 dark:text-slate-400">
+            Nota: o IMC não diferencia músculo de gordura; para quem treina força, priorize o percentual de gordura e a massa magra.
+          </p>
+        </div>
+
+        <div class="mt-5 flex flex-wrap items-center justify-center gap-2.5">
+          <button id="saveHistoryBtn" type="button"
+            class="inline-flex items-center gap-2 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 font-semibold text-sm px-4 py-2.5 hover:opacity-90 disabled:opacity-60 disabled:cursor-not-allowed transition">
+            <span aria-hidden="true">💾</span>
+            <span id="saveHistoryText">Salvar no Meu Histórico</span>
+          </button>
+
+          <button id="copyResultBtn" type="button"
+            class="inline-flex items-center gap-2 rounded-xl border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 font-semibold text-sm px-4 py-2.5 transition">
+            <span aria-hidden="true">📋</span>
+            <span id="copyResultText">Copiar Resultado</span>
+          </button>
+
+          <a id="nextTmbLink" href="/tmb"
+            class="inline-flex items-center gap-1.5 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/60 text-amber-800 dark:text-amber-300 font-semibold text-sm px-4 py-2.5 hover:bg-amber-100 dark:hover:bg-amber-950/70 transition">
+            <span>🔥</span>
+            <span>Calcular minhas Calorias (TMB) →</span>
+          </a>
+        </div>
+
+        <div class="mt-6 overflow-hidden rounded-xl border border-slate-200 dark:border-slate-800">
+          <div class="bg-brand-900 text-white px-4 py-3 text-center">
+            <h3 id="tableTitle" class="text-sm font-bold">Tabela de Gordura Corporal Ideal</h3>
+          </div>
+          <table class="w-full text-sm text-left">
+            <thead>
+              <tr class="bg-slate-100 dark:bg-slate-800/80 text-slate-600 dark:text-slate-300">
+                <th class="py-2.5 px-4 font-semibold">Classificação</th>
+                <th id="tableAgeCol" class="py-2.5 px-4 font-semibold text-right">Faixa Etária</th>
+              </tr>
+            </thead>
+            <tbody id="refTableBody" class="divide-y divide-slate-200 dark:divide-slate-800"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div id="appCtaCard" class="rounded-2xl bg-gradient-to-br from-slate-900 via-brand-900 to-teal-900 text-white p-6 shadow-md">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <span data-cta-badge class="inline-block text-[11px] font-bold uppercase tracking-wider bg-white/15 px-2.5 py-1 rounded-full mb-2">Próximo Passo</span>
+            <h3 data-cta-title class="text-lg sm:text-xl font-extrabold leading-snug">Quer transformar esse número com um treino sob medida?</h3>
+            <p data-cta-desc class="text-sm text-slate-200 mt-1">Acesse o aplicativo de treinos com periodização inteligente, acompanhamento de evolução e foco em saúde e longevidade.</p>
+          </div>
+          <a data-cta-link href="https://treinos.melhorformateam.com"
+            class="shrink-0 inline-flex items-center justify-center rounded-xl bg-brand-500 hover:bg-brand-600 text-white font-bold text-sm px-5 py-3 shadow transition">
+            Conhecer o App →
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- AdSense Slot 2 -->
+    <section class="ad-slot hidden rounded-xl border-2 border-dashed border-amber-400/70 bg-amber-50/70 dark:bg-amber-950/20 p-4 text-center" data-ad-slot="middle">
+      <p class="text-xs font-semibold uppercase tracking-wider text-amber-700 dark:text-amber-300">Espaço Google AdSense — Bloco In-Article / Retângulo (336x280)</p>
+      <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">Posição de alta conversão entre o resultado e o histórico de evolução.</p>
+    </section>
+
+    <!-- Histórico Local + Gráfico SVG -->
+    <section id="historySection" class="bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-800 p-5 sm:p-6">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+        <div>
+          <div class="flex items-center gap-2">
+            <h3 class="text-base sm:text-lg font-bold">Sua Evolução</h3>
+            <span id="evolutionDelta" class="hidden text-xs font-bold px-2 py-0.5 rounded-full"></span>
+          </div>
+          <p class="text-xs text-slate-500 dark:text-slate-400">Medições salvas localmente no navegador.</p>
+        </div>
+        <button id="clearHistoryBtn" type="button"
+          class="hidden text-xs font-semibold text-rose-600 hover:text-rose-700 dark:text-rose-400 px-2.5 py-1 rounded-lg hover:bg-rose-50 dark:hover:bg-rose-950/40 transition">
+          Limpar tudo
+        </button>
+      </div>
+
+      <div id="historyEmpty" class="text-center py-6 px-4 text-sm text-slate-500 dark:text-slate-400 border border-dashed border-slate-200 dark:border-slate-800 rounded-xl">
+        Nenhuma medição salva ainda. Faça um cálculo e clique em <strong>"Salvar no Meu Histórico"</strong>.
+      </div>
+
+      <div id="chartContainer" class="hidden mb-5">
+        <svg id="evolutionChart" viewBox="0 0 600 185" role="img" aria-label="Gráfico de evolução do percentual de gordura corporal" class="w-full h-44 overflow-visible"></svg>
+      </div>
+
+      <div id="historyList" class="space-y-2"></div>
+    </section>
+
+    <!-- Outras Calculadoras (SEO interno) -->
+    <section id="relatedToolsSection"></section>
+
+    <!-- FAQ -->
+    <section class="bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-800 p-5 sm:p-6">
+      <h3 class="text-base sm:text-lg font-bold mb-4">Perguntas Frequentes</h3>
+      <div class="divide-y divide-slate-200 dark:divide-slate-800">
+        <div class="py-3">
+          <button type="button" class="faq-btn w-full flex items-center justify-between gap-3 text-left font-semibold text-sm" aria-expanded="false" aria-controls="faq-1">
+            <span>Como funciona o Método da Marinha dos EUA?</span>
+            <span class="faq-icon text-slate-400 text-lg leading-none shrink-0" aria-hidden="true">+</span>
+          </button>
+          <div id="faq-1" class="collapsible">
+            <div class="collapsible-inner">
+              <p class="text-sm text-slate-600 dark:text-slate-400 pt-2 leading-relaxed">
+                Desenvolvido pela Marinha norte-americana (equação de Hodgdon &amp; Beckett), o método estima o percentual de gordura corporal a partir da relação entre altura e circunferências corporais (abdômen e pescoço para homens; cintura, quadril e pescoço para mulheres), oferecendo alta praticidade e boa correlação para acompanhamento periódico.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <div class="py-3">
+          <button type="button" class="faq-btn w-full flex items-center justify-between gap-3 text-left font-semibold text-sm" aria-expanded="false" aria-controls="faq-2">
+            <span>Como tirar as medidas corretamente com fita métrica?</span>
+            <span class="faq-icon text-slate-400 text-lg leading-none shrink-0" aria-hidden="true">+</span>
+          </button>
+          <div id="faq-2" class="collapsible">
+            <div class="collapsible-inner">
+              <p class="text-sm text-slate-600 dark:text-slate-400 pt-2 leading-relaxed">
+                Meça sempre no mesmo horário (preferencialmente em jejum pela manhã), mantendo a fita paralela ao chão, firme mas sem comprimir a pele. No abdômen, expire naturalmente sem encolher a barriga. No pescoço, meça logo abaixo da laringe. No quadril (mulheres), meça no ponto de maior circunferência.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <div class="py-3">
+          <button type="button" class="faq-btn w-full flex items-center justify-between gap-3 text-left font-semibold text-sm" aria-expanded="false" aria-controls="faq-3">
+            <span>De quanto em quanto tempo devo recalcular?</span>
+            <span class="faq-icon text-slate-400 text-lg leading-none shrink-0" aria-hidden="true">+</span>
+          </button>
+          <div id="faq-3" class="collapsible">
+            <div class="collapsible-inner">
+              <p class="text-sm text-slate-600 dark:text-slate-400 pt-2 leading-relaxed">
+                O ideal é repetir a medição a cada 2 a 4 semanas. Mudanças na composição corporal acontecem de forma gradual; medir todos os dias pode gerar distorções por retenção hídrica ou alimentação do dia anterior.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="text-center text-xs text-slate-500 dark:text-slate-400 pb-6">
+      Ferramenta educativa de estimativa antropométrica. Não substitui avaliação clínica ou física presencial.
+    </footer>
+  </main>
+
+  <script src="/tools-config.js"></script>
+  <script src="/tools-shared.js"></script>
+  <script>
+    (() => {
+      'use strict';
+      const T = window.MFTools;
+      T.initShell('gordura-corporal');
+
+      const REF_TABLES = {
+        male: {
+          '18-29': [11, 14, 20, 23],
+          '30-39': [12, 15, 21, 24],
+          '40-49': [14, 16, 23, 26],
+          '50-59': [15, 18, 24, 27],
+          '60+':   [16, 19, 25, 28]
+        },
+        female: {
+          '18-29': [17, 20, 27, 31],
+          '30-39': [18, 21, 28, 32],
+          '40-49': [20, 23, 30, 34],
+          '50-59': [21, 24, 31, 35],
+          '60+':   [22, 25, 32, 36]
+        }
+      };
+
+      const CATEGORY_META = [
+        { name: 'Atleta', badgeClass: 'bg-sky-100 text-sky-800 dark:bg-sky-900/50 dark:text-sky-300', feedback: 'Excelente definição corporal! Seu percentual está na faixa atlética. Mantenha a constância nos treinos, boa ingestão proteica e atenção à recuperação.' },
+        { name: 'Bom', badgeClass: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/50 dark:text-emerald-300', feedback: 'Ótimo nível de composição corporal! Você está em uma faixa saudável e estética. Foque em manter ou progredir força e massa muscular.' },
+        { name: 'Normal', badgeClass: 'bg-teal-100 text-teal-800 dark:bg-teal-900/50 dark:text-teal-300', feedback: 'Seu percentual está dentro da faixa saudável para a sua idade. Com ajustes graduais de treino e alimentação, você pode evoluir ainda mais em definição e longevidade.' },
+        { name: 'Elevado', badgeClass: 'bg-amber-100 text-amber-800 dark:bg-amber-900/50 dark:text-amber-300', feedback: 'Atenção: percentual acima do ideal para a sua faixa etária. Um plano estruturado de treino de força aliado a déficit calórico moderado trará excelentes resultados.' },
+        { name: 'Muito Elevado', badgeClass: 'bg-rose-100 text-rose-800 dark:bg-rose-900/50 dark:text-rose-300', feedback: 'Sinal de alerta para a saúde metabólica. Priorizar um programa seguro de emagrecimento e fortalecimento muscular fará grande diferença na sua qualidade de vida.' }
+      ];
+
+      const STORAGE_KEY = 'bf_calc_history_v1';
+      let lastResult = null;
+      let isLastResultSaved = false;
+      let clearConfirmTimer = null;
+      let isConfirmingClear = false;
+
+      const formEl = document.getElementById('bfForm');
+      const genderEl = document.getElementById('gender');
+      const ageGroupEl = document.getElementById('ageGroup');
+      const heightEl = document.getElementById('height');
+      const waistEl = document.getElementById('waist');
+      const neckEl = document.getElementById('neck');
+      const hipEl = document.getElementById('hip');
+      const weightEl = document.getElementById('weight');
+      const hipWrapper = document.getElementById('hipWrapper');
+      const waistHint = document.getElementById('waistHint');
+      const errorBox = document.getElementById('errorBox');
+      const resultSection = document.getElementById('resultSection');
+      const saveHistoryBtn = document.getElementById('saveHistoryBtn');
+      const saveHistoryText = document.getElementById('saveHistoryText');
+      const copyResultBtn = document.getElementById('copyResultBtn');
+      const copyResultText = document.getElementById('copyResultText');
+      const historyListEl = document.getElementById('historyList');
+      const clearHistoryBtn = document.getElementById('clearHistoryBtn');
+      const nextTmbLink = document.getElementById('nextTmbLink');
+
+      nextTmbLink.setAttribute('href', T.buildToolUrl('/tmb'));
+
+      // Pré-preenche dados compartilhados (gênero, altura, peso) se já salvos em outra calculadora
+      const profile = T.getProfile();
+      if (profile.gender === 'male' || profile.gender === 'female') genderEl.value = profile.gender;
+      if (typeof profile.height === 'number') heightEl.value = String(profile.height);
+      if (typeof profile.weight === 'number') weightEl.value = T.formatBR(profile.weight);
+
+      function updateGenderUI() {
+        const isFemale = genderEl.value === 'female';
+        hipWrapper.classList.toggle('is-open', isFemale);
+        hipWrapper.setAttribute('aria-hidden', String(!isFemale));
+        hipEl.disabled = !isFemale;
+        hipEl.required = isFemale;
+        waistHint.textContent = isFemale ? 'Mulheres: parte mais estreita da cintura.' : 'Homens: na linha do umbigo.';
+      }
+      genderEl.addEventListener('change', updateGenderUI);
+      updateGenderUI();
+
+      heightEl.addEventListener('blur', () => {
+        const v = T.parseNum(heightEl.value);
+        if (!isNaN(v)) {
+          const normalized = T.normalizeHeight(v);
+          if (normalized !== v) heightEl.value = String(normalized);
+        }
+      });
+
+      function showError(msg) {
+        errorBox.textContent = msg;
+        errorBox.classList.remove('hidden');
+      }
+      function hideError() {
+        errorBox.textContent = '';
+        errorBox.classList.add('hidden');
+      }
+
+      function classify(bf, gender, ageGroup) {
+        const [t1, t2, t3, t4] = REF_TABLES[gender][ageGroup];
+        if (bf < t1) return 0;
+        if (bf <= t2) return 1;
+        if (bf <= t3) return 2;
+        if (bf <= t4) return 3;
+        return 4;
+      }
+
+      function computeGaugePercent(bf, gender, ageGroup) {
+        const [t1, t2, t3, t4] = REF_TABLES[gender][ageGroup];
+        const minVal = gender === 'male' ? 4 : 10;
+        const maxVal = t4 + 12;
+        let pct;
+        if (bf < t1) pct = ((bf - minVal) / Math.max(1, t1 - minVal)) * 20;
+        else if (bf <= t2) pct = 20 + ((bf - t1) / Math.max(0.1, t2 - t1)) * 20;
+        else if (bf <= t3) pct = 40 + ((bf - t2) / Math.max(0.1, t3 - t2)) * 20;
+        else if (bf <= t4) pct = 60 + ((bf - t3) / Math.max(0.1, t4 - t3)) * 20;
+        else pct = 80 + ((bf - t4) / Math.max(1, maxVal - t4)) * 20;
+        return Math.max(2, Math.min(98, pct));
+      }
+
+      function renderRefTable(gender, ageGroup, activeIdx) {
+        const [t1, t2, t3, t4] = REF_TABLES[gender][ageGroup];
+        const ageLabel = ageGroupEl.options[ageGroupEl.selectedIndex].text;
+        document.getElementById('tableTitle').textContent =
+          gender === 'male' ? 'Tabela de Gordura Corporal Ideal — Homens' : 'Tabela de Gordura Corporal Ideal — Mulheres';
+        document.getElementById('tableAgeCol').textContent = ageLabel;
+
+        const rows = [
+          { label: 'Atleta',        range: `menos de ${T.formatBR(t1)}%` },
+          { label: 'Bom',           range: `${T.formatBR(t1)}% a ${T.formatBR(t2)}%` },
+          { label: 'Normal',        range: `${T.formatBR(t2 + 0.1)}% a ${T.formatBR(t3)}%` },
+          { label: 'Elevado',       range: `${T.formatBR(t3 + 0.1)}% a ${T.formatBR(t4)}%` },
+          { label: 'Muito Elevado', range: `acima de ${T.formatBR(t4)}%` }
+        ];
+
+        document.getElementById('refTableBody').innerHTML = rows.map((r, idx) => `
+          <tr class="${idx === activeIdx ? 'bg-brand-600 text-white font-bold' : 'bg-white dark:bg-slate-900'}">
+            <td class="py-2.5 px-4">${r.label}</td>
+            <td class="py-2.5 px-4 text-right">${r.range}</td>
+          </tr>
+        `).join('');
+      }
+
+      formEl.addEventListener('submit', (e) => {
+        e.preventDefault();
+        hideError();
+
+        const gender = genderEl.value;
+        const ageGroup = ageGroupEl.value;
+        const height = T.normalizeHeight(T.parseNum(heightEl.value));
+        const waist = T.parseNum(waistEl.value);
+        const neck = T.parseNum(neckEl.value);
+        const hip = T.parseNum(hipEl.value);
+        const rawWeight = weightEl.value.trim();
+        const weight = rawWeight ? T.parseNum(rawWeight) : NaN;
+
+        if (!isNaN(height)) heightEl.value = String(height);
+
+        if (isNaN(height) || height < 100 || height > 250) return showError('Informe uma altura válida em centímetros (entre 100 e 250 cm, ex: 175).');
+        if (isNaN(waist) || waist < 40 || waist > 220) return showError('Informe uma medida de abdômen/cintura válida em cm (entre 40 e 220 cm).');
+        if (isNaN(neck) || neck < 20 || neck > 80) return showError('Informe uma medida de pescoço válida em cm (entre 20 e 80 cm).');
+        if (rawWeight && (isNaN(weight) || weight < 30 || weight > 300)) return showError('Informe um peso corporal válido em kg (entre 30 e 300 kg) ou deixe em branco.');
+
+        let bf;
+        if (gender === 'male') {
+          if (waist <= neck) return showError('A medida do abdômen deve ser maior que a do pescoço.');
+          bf = 495 / (1.0324 - 0.19077 * Math.log10(waist - neck) + 0.15456 * Math.log10(height)) - 450;
+        } else {
+          if (isNaN(hip) || hip < 50 || hip > 220) return showError('Informe uma medida de quadril válida em cm (entre 50 e 220 cm).');
+          if (waist + hip <= neck) return showError('Verifique as medidas: cintura + quadril devem ser maiores que o pescoço.');
+          bf = 495 / (1.29579 - 0.35004 * Math.log10(waist + hip - neck) + 0.22100 * Math.log10(height)) - 450;
+        }
+
+        if (!isFinite(bf) || bf < 2 || bf > 65) return showError('As medidas geraram um resultado fora dos padrões fisiológicos. Confira os valores em cm.');
+
+        const bfRounded = Math.round(bf * 10) / 10;
+        const catIdx = classify(bfRounded, gender, ageGroup);
+        const meta = CATEGORY_META[catIdx];
+
+        document.getElementById('bfValue').textContent = `${T.formatBR(bfRounded)}%`;
+        const badgeEl = document.getElementById('bfBadge');
+        badgeEl.textContent = meta.name.toUpperCase();
+        badgeEl.className = `inline-flex items-center gap-1.5 mt-3 px-4 py-1.5 rounded-full text-sm font-bold ${meta.badgeClass}`;
+        document.getElementById('bfFeedback').textContent = meta.feedback;
+        document.getElementById('gaugeMarker').style.left = `${computeGaugePercent(bfRounded, gender, ageGroup).toFixed(1)}%`;
+
+        const extraMetrics = document.getElementById('extraMetrics');
+        let extraObj = null;
+        if (!isNaN(weight)) {
+          const fatMass = (weight * bfRounded) / 100;
+          const leanMass = weight - fatMass;
+          const bmi = weight / ((height / 100) ** 2);
+
+          document.getElementById('leanMassVal').textContent = `${T.formatBR(leanMass)} kg`;
+          document.getElementById('fatMassVal').textContent = `${T.formatBR(fatMass)} kg`;
+          document.getElementById('bmiVal').textContent = T.formatBR(bmi);
+          document.getElementById('bmiLabel').textContent = T.classifyBMI(bmi);
+          extraMetrics.classList.remove('hidden');
+
+          extraObj = {
+            weight,
+            leanMass: Math.round(leanMass * 10) / 10,
+            fatMass: Math.round(fatMass * 10) / 10,
+            bmi: Math.round(bmi * 10) / 10
+          };
+        } else {
+          extraMetrics.classList.add('hidden');
+        }
+
+        // Atualiza perfil local compartilhado entre as calculadoras
+        const profilePatch = { gender, height, lastBodyFat: bfRounded };
+        if (!isNaN(weight)) profilePatch.weight = weight;
+        T.saveProfilePatch(profilePatch);
+
+        renderRefTable(gender, ageGroup, catIdx);
+
+        const now = new Date();
+        lastResult = {
+          id: T.generateId(),
+          createdAt: now.toISOString(),
+          date: now.toLocaleDateString('pt-BR'),
+          bf: bfRounded,
+          category: meta.name,
+          weight: extraObj ? extraObj.weight : null,
+          leanMass: extraObj ? extraObj.leanMass : null,
+          fatMass: extraObj ? extraObj.fatMass : null,
+          bmi: extraObj ? extraObj.bmi : null
+        };
+        isLastResultSaved = false;
+        saveHistoryBtn.disabled = false;
+        saveHistoryText.textContent = 'Salvar no Meu Histórico';
+        copyResultText.textContent = 'Copiar Resultado';
+
+        resultSection.classList.remove('hidden');
+        resultSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+
+      document.getElementById('resetBtn').addEventListener('click', () => {
+        formEl.reset();
+        updateGenderUI();
+        hideError();
+        lastResult = null;
+        isLastResultSaved = false;
+        resultSection.classList.add('hidden');
+      });
+
+      copyResultBtn.addEventListener('click', async () => {
+        if (!lastResult) return;
+        const lines = [
+          `📊 Avaliação Corporal (${lastResult.date})`,
+          `• Gordura Corporal: ${T.formatBR(lastResult.bf)}% (${lastResult.category})`
+        ];
+        if (lastResult.weight !== null) {
+          lines.push(`• Peso: ${T.formatBR(lastResult.weight)} kg`);
+          lines.push(`• Massa Magra: ${T.formatBR(lastResult.leanMass)} kg`);
+          lines.push(`• Massa Gorda: ${T.formatBR(lastResult.fatMass)} kg`);
+          lines.push(`• IMC: ${T.formatBR(lastResult.bmi)} (${T.classifyBMI(lastResult.bmi)})`);
+        }
+        if (await T.copyText(lines.join('\n'))) {
+          copyResultText.textContent = '✓ Copiado!';
+          setTimeout(() => { copyResultText.textContent = 'Copiar Resultado'; }, 2500);
+        }
+      });
+
+      function getHistory() {
+        const parsed = T.safeStorage.getJSON(STORAGE_KEY, []);
+        return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.bf === 'number' && isFinite(item.bf)) : [];
+      }
+
+      function setHistory(arr) {
+        T.safeStorage.setJSON(STORAGE_KEY, arr);
+      }
+
+      function formatShortDate(item) {
+        if (item.createdAt) {
+          const d = new Date(item.createdAt);
+          if (!isNaN(d.getTime())) return `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}`;
+        }
+        return String(item.date || '').slice(0, 5);
+      }
+
+      function resetClearConfirmation() {
+        isConfirmingClear = false;
+        if (clearConfirmTimer) clearTimeout(clearConfirmTimer);
+        clearHistoryBtn.textContent = 'Limpar tudo';
+      }
+
+      function renderHistory() {
+        const history = getHistory();
+        const emptyEl = document.getElementById('historyEmpty');
+        const chartContainer = document.getElementById('chartContainer');
+        const deltaEl = document.getElementById('evolutionDelta');
+        resetClearConfirmation();
+
+        if (!history.length) {
+          emptyEl.classList.remove('hidden');
+          clearHistoryBtn.classList.add('hidden');
+          chartContainer.classList.add('hidden');
+          deltaEl.classList.add('hidden');
+          historyListEl.innerHTML = '';
+          return;
+        }
+
+        emptyEl.classList.add('hidden');
+        clearHistoryBtn.classList.remove('hidden');
+
+        if (history.length >= 2) {
+          const diff = Math.round((history[history.length - 1].bf - history[0].bf) * 10) / 10;
+          deltaEl.classList.remove('hidden');
+          if (diff < 0) {
+            deltaEl.textContent = `↓ ${T.formatBR(Math.abs(diff))}% desde o início`;
+            deltaEl.className = 'text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 dark:bg-emerald-900/50 dark:text-emerald-300';
+          } else if (diff > 0) {
+            deltaEl.textContent = `↑ +${T.formatBR(diff)}% desde o início`;
+            deltaEl.className = 'text-xs font-bold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 dark:bg-amber-900/50 dark:text-amber-300';
+          } else {
+            deltaEl.textContent = 'Estável (0,0%)';
+            deltaEl.className = 'text-xs font-bold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300';
+          }
+        } else {
+          deltaEl.classList.add('hidden');
+        }
+
+        historyListEl.innerHTML = [...history].reverse().map(item => {
+          const weightText = typeof item.weight === 'number' && isFinite(item.weight) ? ` • ${T.formatBR(item.weight)} kg` : '';
+          return `
+            <div class="flex items-center justify-between rounded-xl border border-slate-200 dark:border-slate-800 px-4 py-2.5 text-sm">
+              <div class="flex items-center gap-3">
+                <span class="font-extrabold text-brand-600 dark:text-brand-400 text-base tabular-nums">${T.formatBR(item.bf)}%</span>
+                <div>
+                  <p class="font-semibold leading-tight">${T.escapeHtml(item.category || 'Medição')}${weightText}</p>
+                  <p class="text-[11px] text-slate-500 dark:text-slate-400">${T.escapeHtml(item.date || '')}</p>
+                </div>
+              </div>
+              <button type="button" data-delete-id="${T.escapeHtml(item.id)}"
+                class="text-xs text-slate-400 hover:text-rose-500 px-2 py-1 rounded transition" aria-label="Remover medição" title="Remover">✕</button>
+            </div>
+          `;
+        }).join('');
+
+        if (history.length >= 2) {
+          chartContainer.classList.remove('hidden');
+          renderSVGChart(history.slice(-10));
+        } else {
+          chartContainer.classList.add('hidden');
+        }
+      }
+
+      function renderSVGChart(data) {
+        const svg = document.getElementById('evolutionChart');
+        const w = 600, h = 185, padX = 40, padTop = 28, padBottom = 28;
+        const chartBottom = h - padBottom;
+        const chartHeight = chartBottom - padTop;
+        const values = data.map(d => d.bf);
+        const minV = Math.max(0, Math.floor(Math.min(...values) - 2));
+        const maxV = Math.ceil(Math.max(...values) + 2);
+        const range = Math.max(1, maxV - minV);
+
+        const points = data.map((d, i) => ({
+          x: padX + (i / (data.length - 1)) * (w - padX * 2),
+          y: chartBottom - ((d.bf - minV) / range) * chartHeight,
+          ...d
+        }));
+
+        const pathD = points.map((p, i) => `${i === 0 ? 'M' : 'L'} ${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join(' ');
+        const areaD = `${pathD} L ${points[points.length - 1].x.toFixed(1)} ${chartBottom} L ${points[0].x.toFixed(1)} ${chartBottom} Z`;
+        const midY = (padTop + chartBottom) / 2;
+
+        svg.innerHTML = `
+          <defs>
+            <linearGradient id="bfGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#06b6d4" stop-opacity="0.35" />
+              <stop offset="100%" stop-color="#06b6d4" stop-opacity="0.0" />
+            </linearGradient>
+          </defs>
+          <line x1="${padX}" y1="${padTop}" x2="${w - padX}" y2="${padTop}" stroke="currentColor" stroke-opacity="0.1" stroke-dasharray="4 4" />
+          <line x1="${padX}" y1="${midY.toFixed(1)}" x2="${w - padX}" y2="${midY.toFixed(1)}" stroke="currentColor" stroke-opacity="0.1" stroke-dasharray="4 4" />
+          <line x1="${padX}" y1="${chartBottom}" x2="${w - padX}" y2="${chartBottom}" stroke="currentColor" stroke-opacity="0.15" />
+          <path d="${areaD}" fill="url(#bfGrad)" />
+          <path d="${pathD}" fill="none" stroke="#06b6d4" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+          ${points.map(p => `
+            <circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="5" fill="#0891b2" stroke="#ffffff" stroke-width="2" />
+            <text x="${p.x.toFixed(1)}" y="${(p.y - 11).toFixed(1)}" text-anchor="middle" font-size="11" font-weight="700" fill="currentColor">${T.formatBR(p.bf)}%</text>
+            <text x="${p.x.toFixed(1)}" y="${h - 6}" text-anchor="middle" font-size="10" fill="#94a3b8">${T.escapeHtml(formatShortDate(p))}</text>
+          `).join('')}
+        `;
+      }
+
+      historyListEl.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-delete-id]');
+        if (!btn) return;
+        const targetId = btn.getAttribute('data-delete-id');
+        setHistory(getHistory().filter(item => String(item.id) !== String(targetId)));
+        renderHistory();
+      });
+
+      saveHistoryBtn.addEventListener('click', () => {
+        if (!lastResult || isLastResultSaved) return;
+        const history = getHistory();
+        history.push(lastResult);
+        setHistory(history);
+        isLastResultSaved = true;
+        saveHistoryBtn.disabled = true;
+        saveHistoryText.textContent = '✓ Salvo no Histórico';
+        renderHistory();
+      });
+
+      clearHistoryBtn.addEventListener('click', () => {
+        if (!isConfirmingClear) {
+          isConfirmingClear = true;
+          clearHistoryBtn.textContent = 'Confirmar limpeza?';
+          clearConfirmTimer = setTimeout(resetClearConfirmation, 4000);
+          return;
+        }
+        setHistory([]);
+        renderHistory();
+      });
+
+      renderHistory();
+    })();
+  </script>
+</body>
+</html>

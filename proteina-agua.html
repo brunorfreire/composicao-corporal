@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Calculadora de Proteína e Água Diária (Foco 40+ e Massa Magra) | Melhor Forma Play</title>
+  <meta name="description" content="Calcule quantos gramas de proteína por dia e por refeição você precisa para preservar ou ganhar massa muscular, além da sua meta ideal de hidratação diária." />
+
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Calculadora de Proteína e Hidratação Diária | Melhor Forma Play" />
+  <meta property="og:description" content="Meta diária de proteína por refeição ajustada por objetivo e idade (40+) + cálculo personalizado de ingestão de água." />
+  <meta property="og:locale" content="pt_BR" />
+  <link rel="canonical" href="https://composicaocorporal.melhorformateam.com/proteina-agua" />
+  <meta property="og:url" content="https://composicaocorporal.melhorformateam.com/proteina-agua" />
+  <link rel="icon" type="image/svg+xml" href="/icon.svg" />
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "Por que pessoas acima dos 40 anos precisam de atenção redobrada à proteína?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "A partir dos 40 anos ocorre um fenômeno chamado resistência anabólica: o músculo precisa de uma dose ligeiramente maior de proteína de alta qualidade (especialmente leucina) por refeição e treino de força regular para prevenir a perda muscular (sarcopenia)."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Como dividir a proteína ao longo das refeições?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Distribuir a meta diária em 3 a 5 refeições equilibradas (tipicamente 25 g a 45 g por refeição) otimiza a síntese proteica muscular e melhora a saciedade."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Como é calculada a meta diária de água?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "A referência base é de 35 ml por kg de peso corporal, com acréscimo de 5 a 10 ml/kg conforme o nível de treino e sudorese diária."
+        }
+      }
+    ]
+  }
+  </script>
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            brand: { 50: '#ecfeff', 100: '#cffafe', 500: '#06b6d4', 600: '#0891b2', 700: '#0e7490', 900: '#164e63' }
+          }
+        }
+      }
+    };
+  </script>
+  <script>
+    (function () {
+      try {
+        var p = new URLSearchParams(window.location.search);
+        var t = p.get('tema');
+        var s = localStorage.getItem('bf_calc_theme');
+        var d = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+        if (t === 'dark' || (t !== 'light' && (s ? s === 'dark' : d))) document.documentElement.classList.add('dark');
+      } catch (e) {}
+    })();
+  </script>
+
+  <style>
+    .collapsible { display: grid; grid-template-rows: 0fr; opacity: 0; transition: grid-template-rows 0.3s ease, opacity 0.25s ease; }
+    .collapsible > .collapsible-inner { overflow: hidden; }
+    .collapsible.is-open { grid-template-rows: 1fr; opacity: 1; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 min-h-screen font-sans antialiased transition-colors duration-200">
+
+  <header class="sticky top-0 z-30 backdrop-blur-md bg-white/90 dark:bg-slate-900/90 border-b border-slate-200 dark:border-slate-800">
+    <div class="max-w-3xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center text-white font-bold shadow-sm select-none" aria-hidden="true">
+          💧
+        </div>
+        <div>
+          <h1 class="text-sm sm:text-base font-bold leading-tight tracking-tight">Proteína e Água Diária</h1>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400">Nutrição &amp; Longevidade Muscular</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button id="toggleAdsBtn" type="button" aria-pressed="false"
+          class="text-xs font-medium px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition flex items-center gap-1.5">
+          <span class="w-2 h-2 rounded-full bg-amber-400"></span>
+          <span class="hidden sm:inline">Preview Anúncios</span>
+          <span class="sm:hidden">Anúncios</span>
+        </button>
+
+        <button id="themeToggleBtn" type="button" aria-label="Alternar tema claro ou escuro"
+          class="p-2 rounded-lg border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+          <span id="themeIcon" aria-hidden="true">🌙</span>
+        </button>
+      </div>
+    </div>
+    <nav id="toolsSubNav" aria-label="Navegação entre calculadoras" class="border-t border-slate-100 dark:border-slate-800/80"></nav>
+  </header>
+
+  <main class="max-w-3xl mx-auto px-4 py-6 space-y-6">
+
+    <!-- AdSense Topo -->
+    <section class="ad-slot hidden rounded-xl border-2 border-dashed border-amber-400/70 bg-amber-50/70 dark:bg-amber-950/20 p-4 text-center" data-ad-slot="top">
+      <p class="text-xs font-semibold uppercase tracking-wider text-amber-700 dark:text-amber-300">Espaço Google AdSense — Banner Superior (728x90 / Responsivo)</p>
+      <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">Gerenciado centralmente em <code>tools-config.js</code>.</p>
+    </section>
+
+    <!-- Formulário -->
+    <section class="bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-800 p-5 sm:p-6">
+      <div class="mb-5">
+        <h2 class="text-xl sm:text-2xl font-extrabold tracking-tight text-slate-900 dark:text-white">
+          Calcule sua Meta de Proteína e Hidratação
+        </h2>
+        <p class="text-sm text-slate-600 dark:text-slate-400 mt-1.5">
+          Receba sua meta diária em gramas, a divisão ideal por refeição e a quantidade exata de água para o seu ritmo de treino.
+        </p>
+      </div>
+
+      <form id="proteinForm" class="space-y-4" novalidate>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div>
+            <label for="weight" class="block text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400 mb-1.5">Peso Corporal (kg)</label>
+            <div class="relative">
+              <input id="weight" type="text" inputmode="decimal" autocomplete="off" placeholder="Ex: 78,5" required
+                class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-2.5 pr-10 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-brand-500" />
+              <span class="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-slate-400 font-semibold pointer-events-none">kg</span>
+            </div>
+          </div>
+
+          <div>
+            <label for="ageBand" class="block text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400 mb-1.5">Faixa Etária</label>
+            <select id="ageBand" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-2.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-brand-500">
+              <option value="under40">Abaixo de 40 anos</option>
+              <option value="40-59" selected>40 a 59 anos (Ajuste 40+)</option>
+              <option value="60+">60+ anos (Prevenção Sarcopenia)</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="meals" class="block text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400 mb-1.5">Refeições / Dia</label>
+            <select id="meals" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-2.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-brand-500">
+              <option value="3">3 refeições</option>
+              <option value="4" selected>4 refeições (Ideal)</option>
+              <option value="5">5 refeições</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label for="goal" class="block text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400 mb-1.5">Objetivo Principal</label>
+            <select id="goal" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-2.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-brand-500">
+              <option value="health">Saúde Geral &amp; Manutenção</option>
+              <option value="recomp" selected>Recomposição / Emagrecer Preservando Músculo</option>
+              <option value="hypertrophy">Hipertrofia e Ganho de Força</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="trainingLevel" class="block text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400 mb-1.5">Rotina de Treino e Clima</label>
+            <select id="trainingLevel" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-2.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-brand-500">
+              <option value="light">Treino leve / clima ameno</option>
+              <option value="moderate" selected>Treino regular (3–5x/sem)</option>
+              <option value="intense">Treino intenso ou clima muito quente</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Opcional % Gordura para ajuste em sobrepeso elevado -->
+        <div>
+          <label for="bodyFat" class="block text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400 mb-1.5">
+            Percentual de Gordura % <span class="font-normal normal-case text-slate-400">(opcional — evita superestimar proteína se o BF estiver alto)</span>
+          </label>
+          <div class="relative max-w-xs">
+            <input id="bodyFat" type="text" inputmode="decimal" autocomplete="off" placeholder="Ex: 22"
+              class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-2.5 pr-8 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-brand-500" />
+            <span class="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-slate-400 font-semibold pointer-events-none">%</span>
+          </div>
+          <p id="bfHint" class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">Se informado, calcula sobre sua massa magra de referência.</p>
+        </div>
+
+        <div id="errorBox" role="alert" aria-live="assertive"
+          class="hidden rounded-xl bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-800 px-4 py-3 text-sm text-red-700 dark:text-red-300"></div>
+
+        <div class="flex flex-col sm:flex-row gap-3 pt-2">
+          <button type="submit"
+            class="flex-1 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white font-bold py-3 px-6 shadow-sm transition active:scale-[0.99]">
+            Calcular Proteína e Água
+          </button>
+          <button type="button" id="resetBtn"
+            class="rounded-xl border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 px-5 py-3 text-sm font-semibold transition">
+            Limpar
+          </button>
+        </div>
+      </form>
+    </section>
+
+    <!-- Resultados -->
+    <section id="resultSection" aria-live="polite" class="hidden space-y-5">
+      <div class="bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-800 p-5 sm:p-6 space-y-6">
+
+        <!-- Cards Principais: Proteína + Água -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div class="rounded-2xl bg-emerald-50/70 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800/60 p-5 text-center">
+            <span class="text-xs font-semibold uppercase tracking-wider text-emerald-700 dark:text-emerald-300">Meta Diária de Proteína</span>
+            <p id="proteinTargetVal" class="text-4xl font-black text-emerald-600 dark:text-emerald-400 mt-1 tabular-nums">-- g</p>
+            <p id="proteinRangeVal" class="text-xs font-semibold text-slate-600 dark:text-slate-300 mt-1.5"></p>
+            <p id="proteinPerMealVal" class="text-xs text-slate-500 dark:text-slate-400 mt-1"></p>
+          </div>
+
+          <div class="rounded-2xl bg-sky-50/70 dark:bg-sky-950/30 border border-sky-200 dark:border-sky-800/60 p-5 text-center">
+            <span class="text-xs font-semibold uppercase tracking-wider text-sky-700 dark:text-sky-300">Meta Diária de Água</span>
+            <p id="waterTargetVal" class="text-4xl font-black text-sky-600 dark:text-sky-400 mt-1 tabular-nums">-- L</p>
+            <p id="waterMlVal" class="text-xs font-semibold text-slate-600 dark:text-slate-300 mt-1.5"></p>
+            <p id="waterBottlesVal" class="text-xs text-slate-500 dark:text-slate-400 mt-1"></p>
+          </div>
+        </div>
+
+        <div id="ageNoteBox" class="rounded-xl bg-brand-50/70 dark:bg-brand-900/20 border border-brand-200 dark:border-brand-800/50 px-4 py-3 text-sm text-slate-700 dark:text-slate-300"></div>
+
+        <!-- Equivalentes práticos por refeição -->
+        <div>
+          <h3 id="mealExamplesTitle" class="text-sm font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300 mb-3">
+            Como atingir sua dose por refeição na prática
+          </h3>
+          <div id="mealExamplesGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-center gap-2.5">
+          <button id="copyResultBtn" type="button"
+            class="inline-flex items-center gap-2 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 font-semibold text-sm px-4 py-2.5 hover:opacity-90 transition">
+            <span aria-hidden="true">📋</span>
+            <span id="copyResultText">Copiar Resultado</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- CTA App -->
+      <div id="appCtaCard" class="rounded-2xl bg-gradient-to-br from-slate-900 via-brand-900 to-teal-900 text-white p-6 shadow-md">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <span data-cta-badge class="inline-block text-[11px] font-bold uppercase tracking-wider bg-white/15 px-2.5 py-1 rounded-full mb-2">Melhor Forma Play 40+</span>
+            <h3 data-cta-title class="text-lg sm:text-xl font-extrabold leading-snug">Proteína certa + treino de força = longevidade real</h3>
+            <p data-cta-desc class="text-sm text-slate-200 mt-1">A nutrição entrega os tijolos; o treino de força dá o sinal para o corpo construir e manter massa muscular.</p>
+          </div>
+          <a data-cta-link href="https://treinos.melhorformateam.com" class="shrink-0 inline-flex items-center justify-center rounded-xl bg-brand-500 hover:bg-brand-600 text-white font-bold text-sm px-5 py-3 shadow transition">
+            Conhecer o App →
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- AdSense Meio -->
+    <section class="ad-slot hidden rounded-xl border-2 border-dashed border-amber-400/70 bg-amber-50/70 dark:bg-amber-950/20 p-4 text-center" data-ad-slot="middle">
+      <p class="text-xs font-semibold uppercase tracking-wider text-amber-700 dark:text-amber-300">Espaço Google AdSense — Bloco In-Article / Retângulo (336x280)</p>
+      <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">Gerenciado centralmente em <code>tools-config.js</code>.</p>
+    </section>
+
+    <section id="relatedToolsSection"></section>
+
+    <!-- FAQ -->
+    <section class="bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-800 p-5 sm:p-6">
+      <h3 class="text-base sm:text-lg font-bold mb-4">Perguntas Frequentes</h3>
+      <div class="divide-y divide-slate-200 dark:divide-slate-800">
+        <div class="py-3">
+          <button type="button" class="faq-btn w-full flex items-center justify-between gap-3 text-left font-semibold text-sm" aria-expanded="false">
+            <span>Por que pessoas acima dos 40 anos precisam de atenção redobrada à proteína?</span>
+            <span class="faq-icon text-slate-400 text-lg leading-none shrink-0">+</span>
+          </button>
+          <div class="collapsible">
+            <div class="collapsible-inner">
+              <p class="text-sm text-slate-600 dark:text-slate-400 pt-2 leading-relaxed">
+                Com o avanço da idade ocorre a chamada <strong>resistência anabólica</strong>: o músculo responde melhor a doses entre 30 g e 40 g de proteína de boa qualidade por refeição associadas ao treino de força, reduzindo a perda de massa muscular (sarcopenia).
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <div class="py-3">
+          <button type="button" class="faq-btn w-full flex items-center justify-between gap-3 text-left font-semibold text-sm" aria-expanded="false">
+            <span>Devo contar apenas a proteína da carne ou de todos os alimentos?</span>
+            <span class="faq-icon text-slate-400 text-lg leading-none shrink-0">+</span>
+          </button>
+          <div class="collapsible">
+            <div class="collapsible-inner">
+              <p class="text-sm text-slate-600 dark:text-slate-400 pt-2 leading-relaxed">
+                Todas as proteínas contam, mas dê prioridade a fontes de alto valor biológico (ovos, frango, peixe, carnes magras, laticínios, whey ou combinações vegetais completas como arroz + feijão / tofu / proteína isolada de soja ou ervilha).
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <div class="py-3">
+          <button type="button" class="faq-btn w-full flex items-center justify-between gap-3 text-left font-semibold text-sm" aria-expanded="false">
+            <span>Beber água demais ou de menos atrapalha o treino?</span>
+            <span class="faq-icon text-slate-400 text-lg leading-none shrink-0">+</span>
+          </button>
+          <div class="collapsible">
+            <div class="collapsible-inner">
+              <p class="text-sm text-slate-600 dark:text-slate-400 pt-2 leading-relaxed">
+                Mesmo uma desidratação leve (2% do peso corporal) já reduz força, foco e resistência cardiovascular. Fracione a ingestão ao longo do dia — uma boa referência prática é manter a urina amarelo-claro.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="text-center text-xs text-slate-500 dark:text-slate-400 pb-6">
+      Ferramenta educativa de referência nutricional. Em casos de doença renal ou condições clínicas específicas, siga a prescrição médica/nutricional.
+    </footer>
+  </main>
+
+  <script src="/tools-config.js"></script>
+  <script src="/tools-shared.js"></script>
+  <script>
+    (() => {
+      'use strict';
+      const T = window.MFTools;
+      T.initShell('proteina-agua');
+
+      const formEl = document.getElementById('proteinForm');
+      const weightEl = document.getElementById('weight');
+      const ageBandEl = document.getElementById('ageBand');
+      const mealsEl = document.getElementById('meals');
+      const goalEl = document.getElementById('goal');
+      const trainingLevelEl = document.getElementById('trainingLevel');
+      const bodyFatEl = document.getElementById('bodyFat');
+      const bfHint = document.getElementById('bfHint');
+      const errorBox = document.getElementById('errorBox');
+      const resultSection = document.getElementById('resultSection');
+      const copyResultBtn = document.getElementById('copyResultBtn');
+      const copyResultText = document.getElementById('copyResultText');
+
+      const profile = T.getProfile();
+      if (typeof profile.weight === 'number') weightEl.value = T.formatBR(profile.weight);
+      if (typeof profile.age === 'number') {
+        ageBandEl.value = profile.age < 40 ? 'under40' : profile.age < 60 ? '40-59' : '60+';
+      }
+      if (typeof profile.lastBodyFat === 'number') {
+        bodyFatEl.value = T.formatBR(profile.lastBodyFat);
+        bfHint.textContent = '✓ Importado automaticamente da Calculadora de Gordura.';
+        bfHint.className = 'text-[11px] font-semibold text-emerald-600 dark:text-emerald-400 mt-1';
+      }
+
+      function showError(msg) {
+        errorBox.textContent = msg;
+        errorBox.classList.remove('hidden');
+      }
+      function hideError() {
+        errorBox.textContent = '';
+        errorBox.classList.add('hidden');
+      }
+
+      let lastCalc = null;
+
+      formEl.addEventListener('submit', (e) => {
+        e.preventDefault();
+        hideError();
+
+        const weight = T.parseNum(weightEl.value);
+        const ageBand = ageBandEl.value;
+        const meals = parseInt(mealsEl.value, 10);
+        const goal = goalEl.value;
+        const training = trainingLevelEl.value;
+        const rawBf = bodyFatEl.value.trim();
+        const bodyFat = rawBf ? T.parseNum(rawBf) : NaN;
+
+        if (isNaN(weight) || weight < 30 || weight > 300) return showError('Informe um peso válido em kg (entre 30 e 300 kg).');
+        if (rawBf && (isNaN(bodyFat) || bodyFat < 3 || bodyFat > 65)) return showError('Informe um percentual de gordura válido (entre 3% e 65%) ou deixe em branco.');
+
+        // Base de cálculo: peso total ou massa magra ajustada se % gordura informado
+        let baseWeight = weight;
+        let usedLeanMass = false;
+        let minGkg, optGkg;
+
+        if (!isNaN(bodyFat)) {
+          const leanMass = weight * (1 - bodyFat / 100);
+          baseWeight = leanMass;
+          usedLeanMass = true;
+          // Faixas sobre massa magra (g/kg de massa magra)
+          if (goal === 'health') { minGkg = 1.8; optGkg = 2.1; }
+          else if (goal === 'recomp') { minGkg = 2.2; optGkg = 2.5; }
+          else { minGkg = 2.1; optGkg = 2.4; }
+        } else {
+          // Faixas sobre peso corporal total (g/kg)
+          if (goal === 'health') { minGkg = 1.4; optGkg = 1.6; }
+          else if (goal === 'recomp') { minGkg = 1.7; optGkg = 2.0; }
+          else { minGkg = 1.6; optGkg = 2.0; }
+        }
+
+        // Bônus leve de resistência anabólica para 40+ e 60+
+        const ageBonus = ageBand === '60+' ? 0.15 : ageBand === '40-59' ? 0.1 : 0;
+        const minTotal = Math.round(baseWeight * (minGkg + ageBonus));
+        const optTotal = Math.round(baseWeight * (optGkg + ageBonus));
+        const targetProtein = Math.round((minTotal + optTotal) / 2);
+        const perMeal = Math.round(targetProtein / meals);
+
+        // Água diária (ml/kg)
+        const mlPerKg = training === 'light' ? 35 : training === 'moderate' ? 40 : 45;
+        const waterMl = Math.round((weight * mlPerKg) / 50) * 50;
+        const waterLiters = waterMl / 1000;
+        const bottles500 = Math.round((waterMl / 500) * 10) / 10;
+
+        document.getElementById('proteinTargetVal').textContent = `${targetProtein} g/dia`;
+        document.getElementById('proteinRangeVal').textContent = `Faixa ideal: ${minTotal} g a ${optTotal} g (${usedLeanMass ? 'base massa magra' : `${T.formatBR(targetProtein / weight)} g/kg`})`;
+        document.getElementById('proteinPerMealVal').textContent = `≈ ${perMeal} g por refeição (${meals}× ao dia)`;
+
+        document.getElementById('waterTargetVal').textContent = `${T.formatBR(waterLiters, 2)} L`;
+        document.getElementById('waterMlVal').textContent = `${T.formatIntBR(waterMl)} ml/dia (${mlPerKg} ml/kg)`;
+        document.getElementById('waterBottlesVal').textContent = `≈ ${T.formatBR(bottles500)} garrafinhas de 500 ml`;
+
+        const ageNoteBox = document.getElementById('ageNoteBox');
+        if (ageBand === '60+') {
+          ageNoteBox.innerHTML = `<strong>Foco 60+ (Prevenção de Sarcopenia):</strong> incluímos ajuste anabólico na sua meta. Procure atingir pelo menos <strong>30 g de proteína</strong> nas principais refeições para estimular bem a síntese muscular.`;
+        } else if (ageBand === '40-59') {
+          ageNoteBox.innerHTML = `<strong>Foco 40+ (Longevidade Ativa):</strong> manter <strong>~${perMeal} g por refeição</strong> aliada ao treino de força protege a massa magra, melhora saciedade e sustenta o metabolismo.`;
+        } else {
+          ageNoteBox.innerHTML = `<strong>Dica prática:</strong> distribuir <strong>~${perMeal} g em ${meals} refeições</strong> mantém o balanço nitrogenado positivo e facilita bater a meta sem desconforto.`;
+        }
+
+        // Exemplos equivalentes à dose por refeição
+        const chickenG = Math.round((perMeal / 31) * 100); // ~31g prot / 100g peito grelhado
+        const fishG = Math.round((perMeal / 22) * 100);    // ~22g prot / 100g tilápia/salmão
+        const eggsCount = Math.max(2, Math.round(perMeal / 6.3));
+        const wheyScoops = Math.round((perMeal / 24) * 10) / 10;
+
+        document.getElementById('mealExamplesTitle').textContent = `Equivalentes práticos para ~${perMeal} g de proteína por refeição`;
+        document.getElementById('mealExamplesGrid').innerHTML = [
+          { icon: '🍗', title: 'Peito de Frango Grelhado', amount: `≈ ${chickenG} g (peso pronto)`, sub: 'Fonte magra de alta densidade proteica' },
+          { icon: '🐟', title: 'Filé de Peixe (Tilápia/Salmão)', amount: `≈ ${fishG} g (peso pronto)`, sub: 'Leve, ótima digestibilidade' },
+          { icon: '🥚', title: 'Ovos Inteiros + Claras', amount: `≈ ${eggsCount} ovos (ou 3 ovos + claras)`, sub: 'Versátil para café da manhã ou lanches' },
+          { icon: '🥤', title: 'Whey Protein (24g/scoop)', amount: `≈ ${T.formatBR(wheyScoops)} scoop(s) + iogurte/frutas`, sub: 'Praticidade no pós-treino ou lanche' }
+        ].map(item => `
+          <div class="flex items-start gap-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-800 p-3.5">
+            <span class="text-xl leading-none mt-0.5" aria-hidden="true">${item.icon}</span>
+            <div>
+              <p class="text-sm font-bold text-slate-900 dark:text-white">${item.title}</p>
+              <p class="text-xs font-semibold text-emerald-600 dark:text-emerald-400 mt-0.5">${item.amount}</p>
+              <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">${item.sub}</p>
+            </div>
+          </div>
+        `).join('');
+
+        lastCalc = { targetProtein, minTotal, optTotal, perMeal, meals, waterLiters, waterMl, bottles500 };
+
+        const patch = { weight, lastProteinG: targetProtein, lastWaterMl: waterMl };
+        if (!isNaN(bodyFat)) patch.lastBodyFat = bodyFat;
+        T.saveProfilePatch(patch);
+
+        copyResultText.textContent = 'Copiar Resultado';
+        resultSection.classList.remove('hidden');
+        resultSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+
+      document.getElementById('resetBtn').addEventListener('click', () => {
+        formEl.reset();
+        hideError();
+        lastCalc = null;
+        resultSection.classList.add('hidden');
+      });
+
+      copyResultBtn.addEventListener('click', async () => {
+        if (!lastCalc) return;
+        const text = [
+          `💧 Meta de Proteína e Hidratação — Melhor Forma Play`,
+          `• Proteína: ${lastCalc.targetProtein} g/dia (faixa ${lastCalc.minTotal}–${lastCalc.optTotal} g)`,
+          `• Divisão: ~${lastCalc.perMeal} g × ${lastCalc.meals} refeições`,
+          `• Água: ${T.formatBR(lastCalc.waterLiters, 2)} L/dia (${T.formatIntBR(lastCalc.waterMl)} ml ≈ ${T.formatBR(lastCalc.bottles500)} garrafinhas de 500 ml)`
+        ].join('\n');
+        if (await T.copyText(text)) {
+          copyResultText.textContent = '✓ Copiado!';
+          setTimeout(() => { copyResultText.textContent = 'Copiar Resultado'; }, 2500);
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

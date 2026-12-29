@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Calculadora de TMB e Gasto Calórico Diário (GET / TDEE) | Mifflin-St Jeor</title>
+  <meta name="description" content="Calcule sua Taxa Metabólica Basal (TMB), gasto calórico total diário e metas exatas de calorias e macronutrientes para emagrecer, manter ou ganhar massa muscular." />
+
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Calculadora de TMB e Gasto Calórico Diário | Melhor Forma Play" />
+  <meta property="og:description" content="Descubra quantas calorias você gasta por dia pelas equações Mifflin-St Jeor e Katch-McArdle com divisão prática de macros." />
+  <meta property="og:locale" content="pt_BR" />
+  <link rel="canonical" href="https://composicaocorporal.melhorformateam.com/tmb" />
+  <meta property="og:url" content="https://composicaocorporal.melhorformateam.com/tmb" />
+  <link rel="icon" type="image/svg+xml" href="/icon.svg" />
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "Qual a diferença entre TMB e Gasto Calórico Diário (GET / TDEE)?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "A Taxa Metabólica Basal (TMB) é o mínimo de energia que seu corpo consome em repouso absoluto para manter funções vitais. O Gasto Energético Total (GET ou TDEE) multiplica a TMB pelo seu fator de atividade física diária."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Quando usar Mifflin-St Jeor ou Katch-McArdle?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "A equação de Mifflin-St Jeor é o padrão ouro quando você conhece peso, altura, idade e sexo. Quando você também informa seu percentual de gordura corporal, a equação de Katch-McArdle calcula a TMB diretamente a partir da massa magra, sendo excelente para quem tem mais massa muscular."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Qual déficit calórico é seguro para emagrecer sem perder músculo?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Um déficit moderado de 15% abaixo do GET (cerca de 300 a 500 kcal/dia), combinado com treino de força e ingestão adequada de proteínas, favorece a perda de gordura preservando a massa magra e a energia no dia a dia."
+        }
+      }
+    ]
+  }
+  </script>
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            brand: { 50: '#ecfeff', 100: '#cffafe', 500: '#06b6d4', 600: '#0891b2', 700: '#0e7490', 900: '#164e63' }
+          }
+        }
+      }
+    };
+  </script>
+  <script>
+    (function () {
+      try {
+        var p = new URLSearchParams(window.location.search);
+        var t = p.get('tema');
+        var s = localStorage.getItem('bf_calc_theme');
+        var d = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+        if (t === 'dark' || (t !== 'light' && (s ? s === 'dark' : d))) document.documentElement.classList.add('dark');
+      } catch (e) {}
+    })();
+  </script>
+
+  <style>
+    .collapsible { display: grid; grid-template-rows: 0fr; opacity: 0; transition: grid-template-rows 0.3s ease, opacity 0.25s ease; }
+    .collapsible > .collapsible-inner { overflow: hidden; }
+    .collapsible.is-open { grid-template-rows: 1fr; opacity: 1; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 min-h-screen font-sans antialiased transition-colors duration-200">
+
+  <header class="sticky top-0 z-30 backdrop-blur-md bg-white/90 dark:bg-slate-900/90 border-b border-slate-200 dark:border-slate-800">
+    <div class="max-w-3xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-orange-500 to-amber-600 flex items-center justify-center text-white font-bold shadow-sm select-none" aria-hidden="true">
+          🔥
+        </div>
+        <div>
+          <h1 class="text-sm sm:text-base font-bold leading-tight tracking-tight">TMB e Gasto Calórico</h1>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400">Mifflin-St Jeor &amp; Katch-McArdle</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button id="toggleAdsBtn" type="button" aria-pressed="false"
+          class="text-xs font-medium px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition flex items-center gap-1.5">
+          <span class="w-2 h-2 rounded-full bg-amber-400"></span>
+          <span class="hidden sm:inline">Preview Anúncios</span>
+          <span class="sm:hidden">Anúncios</span>
+        </button>
+
+        <button id="themeToggleBtn" type="button" aria-label="Alternar tema claro ou escuro"
+          class="p-2 rounded-lg border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+          <span id="themeIcon" aria-hidden="true">🌙</span>
+        </button>
+      </div>
+    </div>
+    <nav id="toolsSubNav" aria-label="Navegação entre calculadoras" class="border-t border-slate-100 dark:border-slate-800/80"></nav>
+  </header>
+
+  <main class="max-w-3xl mx-auto px-4 py-6 space-y-6">
+
+    <!-- AdSense Slot Topo -->
+    <section class="ad-slot hidden rounded-xl border-2 border-dashed border-amber-400/70 bg-amber-50/70 dark:bg-amber-950/20 p-4 text-center" data-ad-slot="top">
+      <p class="text-xs font-semibold uppercase tracking-wider text-amber-700 dark:text-amber-300">Espaço Google AdSense — Banner Superior (728x90 / Responsivo)</p>
+      <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">Gerenciado centralmente em <code>tools-config.js</code>.</p>
+    </section>
+
+    <!-- Formulário -->
+    <section class="bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-800 p-5 sm:p-6">
+      <div class="mb-5">
+        <h2 class="text-xl sm:text-2xl font-extrabold tracking-tight text-slate-900 dark:text-white">
+          Calcule sua TMB e Gasto Calórico Diário
+        </h2>
+        <p class="text-sm text-slate-600 dark:text-slate-400 mt-1.5">
+          Descubra quantas calorias seu corpo gasta por dia e receba metas personalizadas de calorias e macronutrientes.
+        </p>
+      </div>
+
+      <form id="tmbForm" class="space-y-4" novalidate>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label for="gender" class="block text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400 mb-1.5">Gênero</label>
+            <select id="gender" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-2.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-brand-500">
+              <option value="male">Masculino</option>
+              <option value="female">Feminino</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="age" class="block text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400 mb-1.5">Idade (anos)</label>
+            <input id="age" type="text" inputmode="numeric" autocomplete="off" placeholder="Ex: 44" required
+              class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-2.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-brand-500" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div>
+            <label for="weight" class="block text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400 mb-1.5">Peso (kg)</label>
+            <div class="relative">
+              <input id="weight" type="text" inputmode="decimal" autocomplete="off" placeholder="Ex: 82,5" required
+                class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-2.5 pr-10 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-brand-500" />
+              <span class="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-slate-400 font-semibold pointer-events-none">kg</span>
+            </div>
+          </div>
+
+          <div>
+            <label for="height" class="block text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400 mb-1.5">Altura (cm)</label>
+            <div class="relative">
+              <input id="height" type="text" inputmode="decimal" autocomplete="off" placeholder="Ex: 175 ou 1,75" required
+                class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-2.5 pr-10 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-brand-500" />
+              <span class="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-slate-400 font-semibold pointer-events-none">cm</span>
+            </div>
+          </div>
+
+          <div>
+            <label for="bodyFat" class="block text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400 mb-1.5">
+              Gordura % <span class="font-normal normal-case text-slate-400">(opcional)</span>
+            </label>
+            <div class="relative">
+              <input id="bodyFat" type="text" inputmode="decimal" autocomplete="off" placeholder="Ex: 20,5"
+                class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-2.5 pr-8 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-brand-500" />
+              <span class="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-slate-400 font-semibold pointer-events-none">%</span>
+            </div>
+            <p id="bfImportHint" class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">Ativa fórmula Katch-McArdle.</p>
+          </div>
+        </div>
+
+        <div>
+          <label for="activity" class="block text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400 mb-1.5">Nível de Atividade Física Semanal</label>
+          <select id="activity" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-2.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-brand-500">
+            <option value="1.2">Sedentário — trabalho sentado, sem treinos regulares (×1,2)</option>
+            <option value="1.375">Levemente ativo — 1 a 3 treinos leves/semana (×1,375)</option>
+            <option value="1.55" selected>Moderadamente ativo — 3 a 5 treinos/semana (×1,55)</option>
+            <option value="1.725">Muito ativo — 6 a 7 treinos intensos/semana (×1,725)</option>
+            <option value="1.9">Extremamente ativo — trabalho físico + treino diário (×1,9)</option>
+          </select>
+        </div>
+
+        <div id="errorBox" role="alert" aria-live="assertive"
+          class="hidden rounded-xl bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-800 px-4 py-3 text-sm text-red-700 dark:text-red-300"></div>
+
+        <div class="flex flex-col sm:flex-row gap-3 pt-2">
+          <button type="submit"
+            class="flex-1 rounded-xl bg-gradient-to-r from-orange-500 to-amber-600 hover:from-orange-600 hover:to-amber-700 text-white font-bold py-3 px-6 shadow-sm transition active:scale-[0.99]">
+            Calcular TMB e Metas Calóricas
+          </button>
+          <button type="button" id="resetBtn"
+            class="rounded-xl border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 px-5 py-3 text-sm font-semibold transition">
+            Limpar
+          </button>
+        </div>
+      </form>
+    </section>
+
+    <!-- Resultados -->
+    <section id="resultSection" aria-live="polite" class="hidden space-y-5">
+      <div class="bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-800 p-5 sm:p-6 space-y-6">
+        <!-- TMB e GET principais -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div class="rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700/60 p-5 text-center">
+            <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Taxa Metabólica Basal (TMB)</span>
+            <p id="tmbVal" class="text-4xl font-black text-slate-900 dark:text-white mt-1 tabular-nums">-- kcal</p>
+            <p id="formulaUsedBadge" class="text-[11px] font-semibold text-brand-600 dark:text-brand-400 mt-1.5"></p>
+          </div>
+
+          <div class="rounded-2xl bg-gradient-to-br from-orange-500/10 to-amber-500/10 border border-amber-300/60 dark:border-amber-700/50 p-5 text-center">
+            <span class="text-xs font-semibold uppercase tracking-wider text-amber-800 dark:text-amber-300">Gasto Diário Total (GET / TDEE)</span>
+            <p id="tdeeVal" class="text-4xl font-black text-amber-600 dark:text-amber-400 mt-1 tabular-nums">-- kcal</p>
+            <p class="text-[11px] text-slate-600 dark:text-slate-400 mt-1.5">Calorias estimadas para manter seu peso atual</p>
+          </div>
+        </div>
+
+        <!-- Metas Selecionáveis -->
+        <div>
+          <div class="flex items-center justify-between gap-2 mb-3">
+            <h3 class="text-sm font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300">Escolha seu Objetivo para ver os Macros</h3>
+            <span class="text-[11px] text-slate-500 dark:text-slate-400">Clique no card</span>
+          </div>
+          <div id="goalCards" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+        </div>
+
+        <!-- Sugestão de Macronutrientes -->
+        <div class="rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/60 p-4 sm:p-5">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <h3 id="macrosTitle" class="text-sm font-bold text-slate-900 dark:text-white">Distribuição Sugerida de Macros</h3>
+            <span id="macrosKcalBadge" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 dark:bg-amber-900/50 dark:text-amber-300"></span>
+          </div>
+          <div class="grid grid-cols-3 gap-2.5 sm:gap-3">
+            <div class="rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-3 text-center">
+              <p class="text-[11px] font-semibold uppercase text-emerald-600 dark:text-emerald-400">Proteínas</p>
+              <p id="macroProtein" class="text-xl font-black mt-0.5 tabular-nums">-- g</p>
+              <p id="macroProteinPct" class="text-[11px] text-slate-500 dark:text-slate-400"></p>
+            </div>
+            <div class="rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-3 text-center">
+              <p class="text-[11px] font-semibold uppercase text-sky-600 dark:text-sky-400">Carboidratos</p>
+              <p id="macroCarbs" class="text-xl font-black mt-0.5 tabular-nums">-- g</p>
+              <p id="macroCarbsPct" class="text-[11px] text-slate-500 dark:text-slate-400"></p>
+            </div>
+            <div class="rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-3 text-center">
+              <p class="text-[11px] font-semibold uppercase text-amber-600 dark:text-amber-400">Gorduras</p>
+              <p id="macroFat" class="text-xl font-black mt-0.5 tabular-nums">-- g</p>
+              <p id="macroFatPct" class="text-[11px] text-slate-500 dark:text-slate-400"></p>
+            </div>
+          </div>
+          <p id="safetyNote" class="hidden text-xs text-amber-700 dark:text-amber-300 mt-3 bg-amber-50 dark:bg-amber-950/40 rounded-lg px-3 py-2"></p>
+        </div>
+
+        <!-- Ações -->
+        <div class="flex flex-wrap items-center justify-center gap-2.5">
+          <button id="copyResultBtn" type="button"
+            class="inline-flex items-center gap-2 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 font-semibold text-sm px-4 py-2.5 hover:opacity-90 transition">
+            <span aria-hidden="true">📋</span>
+            <span id="copyResultText">Copiar Resultado</span>
+          </button>
+
+          <a id="nextProteinLink" href="/proteina-agua"
+            class="inline-flex items-center gap-1.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/60 text-emerald-800 dark:text-emerald-300 font-semibold text-sm px-4 py-2.5 hover:bg-emerald-100 dark:hover:bg-emerald-950/70 transition">
+            <span>💧</span>
+            <span>Refinar Proteína &amp; Água →</span>
+          </a>
+        </div>
+      </div>
+
+      <!-- CTA App -->
+      <div id="appCtaCard" class="rounded-2xl bg-gradient-to-br from-slate-900 via-brand-900 to-teal-900 text-white p-6 shadow-md">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <span data-cta-badge class="inline-block text-[11px] font-bold uppercase tracking-wider bg-white/15 px-2.5 py-1 rounded-full mb-2">Melhor Forma Play 40+</span>
+            <h3 data-cta-title class="text-lg sm:text-xl font-extrabold leading-snug">Quer transformar esses números com um treino sob medida?</h3>
+            <p data-cta-desc class="text-sm text-slate-200 mt-1">Treino de força bem periodizado protege sua massa magra e mantém seu metabolismo ativo.</p>
+          </div>
+          <a data-cta-link href="https://treinos.melhorformateam.com" class="shrink-0 inline-flex items-center justify-center rounded-xl bg-brand-500 hover:bg-brand-600 text-white font-bold text-sm px-5 py-3 shadow transition">
+            Conhecer o App →
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- AdSense Slot Meio -->
+    <section class="ad-slot hidden rounded-xl border-2 border-dashed border-amber-400/70 bg-amber-50/70 dark:bg-amber-950/20 p-4 text-center" data-ad-slot="middle">
+      <p class="text-xs font-semibold uppercase tracking-wider text-amber-700 dark:text-amber-300">Espaço Google AdSense — Bloco In-Article / Retângulo (336x280)</p>
+      <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">Gerenciado centralmente em <code>tools-config.js</code>.</p>
+    </section>
+
+    <!-- Outras Calculadoras -->
+    <section id="relatedToolsSection"></section>
+
+    <!-- FAQ -->
+    <section class="bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-800 p-5 sm:p-6">
+      <h3 class="text-base sm:text-lg font-bold mb-4">Perguntas Frequentes</h3>
+      <div class="divide-y divide-slate-200 dark:divide-slate-800">
+        <div class="py-3">
+          <button type="button" class="faq-btn w-full flex items-center justify-between gap-3 text-left font-semibold text-sm" aria-expanded="false">
+            <span>Qual a diferença entre TMB e Gasto Calórico Diário (GET / TDEE)?</span>
+            <span class="faq-icon text-slate-400 text-lg leading-none shrink-0">+</span>
+          </button>
+          <div class="collapsible">
+            <div class="collapsible-inner">
+              <p class="text-sm text-slate-600 dark:text-slate-400 pt-2 leading-relaxed">
+                A <strong>TMB</strong> representa apenas as calorias mínimas para o corpo funcionar em repouso absoluto. O <strong>GET (Gasto Energético Total)</strong> soma sua rotina diária e treinos, sendo o valor real usado para definir metas de déficit ou superávit.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <div class="py-3">
+          <button type="button" class="faq-btn w-full flex items-center justify-between gap-3 text-left font-semibold text-sm" aria-expanded="false">
+            <span>Por que a fórmula muda quando informo meu percentual de gordura?</span>
+            <span class="faq-icon text-slate-400 text-lg leading-none shrink-0">+</span>
+          </button>
+          <div class="collapsible">
+            <div class="collapsible-inner">
+              <p class="text-sm text-slate-600 dark:text-slate-400 pt-2 leading-relaxed">
+                Sem o percentual de gordura, usamos <strong>Mifflin-St Jeor</strong> (a equação mais precisa para a população geral). Quando o percentual de gordura é informado, utilizamos <strong>Katch-McArdle</strong>, que calcula o metabolismo diretamente sobre sua <strong>massa magra</strong> — ideal para quem treina força.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <div class="py-3">
+          <button type="button" class="faq-btn w-full flex items-center justify-between gap-3 text-left font-semibold text-sm" aria-expanded="false">
+            <span>Devo comer menos do que a minha TMB para emagrecer mais rápido?</span>
+            <span class="faq-icon text-slate-400 text-lg leading-none shrink-0">+</span>
+          </button>
+          <div class="collapsible">
+            <div class="collapsible-inner">
+              <p class="text-sm text-slate-600 dark:text-slate-400 pt-2 leading-relaxed">
+                Em geral, não é recomendado. Restrições extremas aumentam perda de massa muscular, fadiga e efeito sanfona. Um déficit sustentável entre <strong>15% e 20% abaixo do GET</strong>, mantendo proteína alta e treino de força, traz resultados muito mais duradouros.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="text-center text-xs text-slate-500 dark:text-slate-400 pb-6">
+      Estimativa educativa baseada nas equações Mifflin-St Jeor (1990) e Katch-McArdle. Para dieta individualizada, consulte um nutricionista.
+    </footer>
+  </main>
+
+  <script src="/tools-config.js"></script>
+  <script src="/tools-shared.js"></script>
+  <script>
+    (() => {
+      'use strict';
+      const T = window.MFTools;
+      T.initShell('tmb');
+
+      const formEl = document.getElementById('tmbForm');
+      const genderEl = document.getElementById('gender');
+      const ageEl = document.getElementById('age');
+      const weightEl = document.getElementById('weight');
+      const heightEl = document.getElementById('height');
+      const bodyFatEl = document.getElementById('bodyFat');
+      const bfImportHint = document.getElementById('bfImportHint');
+      const activityEl = document.getElementById('activity');
+      const errorBox = document.getElementById('errorBox');
+      const resultSection = document.getElementById('resultSection');
+      const goalCardsEl = document.getElementById('goalCards');
+      const copyResultBtn = document.getElementById('copyResultBtn');
+      const copyResultText = document.getElementById('copyResultText');
+
+      document.getElementById('nextProteinLink').setAttribute('href', T.buildToolUrl('/proteina-agua'));
+
+      // Pré-preenche dados do perfil compartilhado (incluindo % gordura vinda da calculadora da Marinha!)
+      const profile = T.getProfile();
+      if (profile.gender === 'male' || profile.gender === 'female') genderEl.value = profile.gender;
+      if (typeof profile.age === 'number') ageEl.value = String(profile.age);
+      if (typeof profile.weight === 'number') weightEl.value = T.formatBR(profile.weight);
+      if (typeof profile.height === 'number') heightEl.value = String(profile.height);
+      if (typeof profile.lastBodyFat === 'number') {
+        bodyFatEl.value = T.formatBR(profile.lastBodyFat);
+        bfImportHint.textContent = '✓ Importado da Calculadora de Gordura (Katch-McArdle).';
+        bfImportHint.className = 'text-[11px] font-semibold text-emerald-600 dark:text-emerald-400 mt-1';
+      }
+
+      heightEl.addEventListener('blur', () => {
+        const v = T.parseNum(heightEl.value);
+        if (!isNaN(v)) {
+          const n = T.normalizeHeight(v);
+          if (n !== v) heightEl.value = String(n);
+        }
+      });
+
+      function showError(msg) {
+        errorBox.textContent = msg;
+        errorBox.classList.remove('hidden');
+      }
+      function hideError() {
+        errorBox.textContent = '';
+        errorBox.classList.add('hidden');
+      }
+
+      let currentCalc = null;
+      let selectedGoalKey = 'cut_safe';
+
+      function computeMacros(targetKcal, weight, goalKey) {
+        // Proteína em g/kg adaptada ao objetivo (preserva massa magra no déficit)
+        const proteinPerKg = goalKey === 'cut_safe' || goalKey === 'cut_fast' ? 2.0 : goalKey === 'bulk' ? 1.8 : 1.7;
+        const fatPerKg = goalKey === 'cut_fast' ? 0.7 : 0.85;
+
+        let proteinG = Math.round(weight * proteinPerKg);
+        let fatG = Math.round(weight * fatPerKg);
+
+        // Garante espaço mínimo saudável para carboidratos
+        const minCarbKcal = targetKcal * 0.22;
+        if (proteinG * 4 + fatG * 9 > targetKcal - minCarbKcal) {
+          proteinG = Math.round((targetKcal * 0.32) / 4);
+          fatG = Math.round((targetKcal * 0.26) / 9);
+        }
+        const carbsG = Math.max(0, Math.round((targetKcal - proteinG * 4 - fatG * 9) / 4));
+
+        const pPct = Math.round(((proteinG * 4) / targetKcal) * 100);
+        const fPct = Math.round(((fatG * 9) / targetKcal) * 100);
+        const cPct = Math.max(0, 100 - pPct - fPct);
+
+        return { proteinG, carbsG, fatG, pPct, cPct, fPct };
+      }
+
+      function renderGoalsAndMacros() {
+        if (!currentCalc) return;
+        const { tmb, tdee, weight, gender } = currentCalc;
+        const floorKcal = gender === 'male' ? 1500 : 1200;
+
+        const goals = [
+          {
+            key: 'cut_safe',
+            title: 'Emagrecimento Sustentável',
+            tag: '-15% do GET',
+            kcal: Math.max(floorKcal, Math.round(tdee * 0.85)),
+            desc: 'Perda de gordura consistente preservando massa muscular e disposição.',
+            accent: 'emerald'
+          },
+          {
+            key: 'cut_fast',
+            title: 'Déficit Moderado-Alto',
+            tag: '-22% do GET',
+            kcal: Math.max(floorKcal, Math.round(tdee * 0.78)),
+            desc: 'Foco em redução mais rápida por ciclos curtos (4 a 8 semanas).',
+            accent: 'amber'
+          },
+          {
+            key: 'maintain',
+            title: 'Manutenção / Recomposição',
+            tag: '100% do GET',
+            kcal: Math.round(tdee),
+            desc: 'Mantém o peso estável enquanto melhora composição corporal com treino.',
+            accent: 'cyan'
+          },
+          {
+            key: 'bulk',
+            title: 'Ganho de Massa Magra',
+            tag: '+10% do GET',
+            kcal: Math.round(tdee * 1.10),
+            desc: 'Superávit limpo para hipertrofia minimizando ganho de gordura.',
+            accent: 'indigo'
+          }
+        ];
+
+        goalCardsEl.innerHTML = goals.map(g => {
+          const active = g.key === selectedGoalKey;
+          return `
+            <button type="button" data-goal-key="${g.key}"
+              class="text-left rounded-xl border p-4 transition ${
+                active
+                  ? 'border-brand-500 ring-2 ring-brand-500/30 bg-brand-50/50 dark:bg-brand-900/20'
+                  : 'border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800/50'
+              }">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-sm font-bold text-slate-900 dark:text-white">${g.title}</span>
+                <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">${g.tag}</span>
+              </div>
+              <p class="text-2xl font-black text-brand-600 dark:text-brand-400 mt-1 tabular-nums">${T.formatIntBR(g.kcal)} kcal<span class="text-xs font-medium text-slate-500">/dia</span></p>
+              <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">${g.desc}</p>
+            </button>
+          `;
+        }).join('');
+
+        const activeGoal = goals.find(g => g.key === selectedGoalKey) || goals[0];
+        const macros = computeMacros(activeGoal.kcal, weight, activeGoal.key);
+        currentCalc.activeGoal = activeGoal;
+        currentCalc.macros = macros;
+
+        document.getElementById('macrosTitle').textContent = `Macros Sugeridos — ${activeGoal.title}`;
+        document.getElementById('macrosKcalBadge').textContent = `${T.formatIntBR(activeGoal.kcal)} kcal/dia`;
+        document.getElementById('macroProtein').textContent = `${macros.proteinG} g`;
+        document.getElementById('macroProteinPct').textContent = `${macros.pPct}% • ${T.formatIntBR(macros.proteinG * 4)} kcal`;
+        document.getElementById('macroCarbs').textContent = `${macros.carbsG} g`;
+        document.getElementById('macroCarbsPct').textContent = `${macros.cPct}% • ${T.formatIntBR(macros.carbsG * 4)} kcal`;
+        document.getElementById('macroFat').textContent = `${macros.fatG} g`;
+        document.getElementById('macroFatPct').textContent = `${macros.fPct}% • ${T.formatIntBR(macros.fatG * 9)} kcal`;
+
+        const safetyNote = document.getElementById('safetyNote');
+        if (activeGoal.kcal <= tmb) {
+          safetyNote.textContent = `Atenção: esta meta está próxima ou abaixo da sua TMB (${T.formatIntBR(tmb)} kcal). Considere priorizar o Emagrecimento Sustentável ou aumentar o gasto com caminhadas diárias.`;
+          safetyNote.classList.remove('hidden');
+        } else {
+          safetyNote.classList.add('hidden');
+        }
+      }
+
+      goalCardsEl.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-goal-key]');
+        if (!btn) return;
+        selectedGoalKey = btn.getAttribute('data-goal-key');
+        renderGoalsAndMacros();
+      });
+
+      formEl.addEventListener('submit', (e) => {
+        e.preventDefault();
+        hideError();
+
+        const gender = genderEl.value;
+        const age = T.parseNum(ageEl.value);
+        const weight = T.parseNum(weightEl.value);
+        const height = T.normalizeHeight(T.parseNum(heightEl.value));
+        const rawBf = bodyFatEl.value.trim();
+        const bodyFat = rawBf ? T.parseNum(rawBf) : NaN;
+        const activityFactor = parseFloat(activityEl.value);
+
+        if (!isNaN(height)) heightEl.value = String(height);
+
+        if (isNaN(age) || age < 14 || age > 100) return showError('Informe uma idade válida (entre 14 e 100 anos).');
+        if (isNaN(weight) || weight < 30 || weight > 300) return showError('Informe um peso válido em kg (entre 30 e 300 kg).');
+        if (isNaN(height) || height < 100 || height > 250) return showError('Informe uma altura válida em cm (entre 100 e 250 cm).');
+        if (rawBf && (isNaN(bodyFat) || bodyFat < 3 || bodyFat > 65)) return showError('Informe um percentual de gordura válido (entre 3% e 65%) ou deixe em branco.');
+
+        let tmb;
+        let formulaName;
+        if (!isNaN(bodyFat)) {
+          const leanMass = weight * (1 - bodyFat / 100);
+          tmb = 370 + 21.6 * leanMass;
+          formulaName = `Katch-McArdle (Massa Magra: ${T.formatBR(leanMass)} kg)`;
+        } else {
+          tmb = 10 * weight + 6.25 * height - 5 * age + (gender === 'male' ? 5 : -161);
+          formulaName = 'Equação Mifflin-St Jeor (padrão ouro)';
+        }
+
+        const tmbRounded = Math.round(tmb);
+        const tdeeRounded = Math.round(tmb * activityFactor);
+
+        document.getElementById('tmbVal').textContent = `${T.formatIntBR(tmbRounded)} kcal`;
+        document.getElementById('tdeeVal').textContent = `${T.formatIntBR(tdeeRounded)} kcal`;
+        document.getElementById('formulaUsedBadge').textContent = formulaName;
+
+        currentCalc = { tmb: tmbRounded, tdee: tdeeRounded, weight, height, age, gender, formulaName };
+        renderGoalsAndMacros();
+
+        // Salva no perfil compartilhado
+        const patch = { gender, age: Math.round(age), weight, height, lastTmb: tmbRounded, lastTdee: tdeeRounded };
+        if (!isNaN(bodyFat)) patch.lastBodyFat = bodyFat;
+        T.saveProfilePatch(patch);
+
+        copyResultText.textContent = 'Copiar Resultado';
+        resultSection.classList.remove('hidden');
+        resultSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+
+      document.getElementById('resetBtn').addEventListener('click', () => {
+        formEl.reset();
+        hideError();
+        currentCalc = null;
+        resultSection.classList.add('hidden');
+      });
+
+      copyResultBtn.addEventListener('click', async () => {
+        if (!currentCalc || !currentCalc.activeGoal) return;
+        const { tmb, tdee, formulaName, activeGoal, macros } = currentCalc;
+        const text = [
+          `🔥 Planejamento Calórico — Melhor Forma Play`,
+          `• TMB: ${T.formatIntBR(tmb)} kcal (${formulaName})`,
+          `• Gasto Diário (GET): ${T.formatIntBR(tdee)} kcal`,
+          `• Meta (${activeGoal.title}): ${T.formatIntBR(activeGoal.kcal)} kcal/dia`,
+          `• Macros: ${macros.proteinG}g Prot | ${macros.carbsG}g Carb | ${macros.fatG}g Gord`
+        ].join('\n');
+        if (await T.copyText(text)) {
+          copyResultText.textContent = '✓ Copiado!';
+          setTimeout(() => { copyResultText.textContent = 'Copiar Resultado'; }, 2500);
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

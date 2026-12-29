@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Calculadora de 1RM (Repetição Máxima) e Zonas de Carga | Epley e Brzycki</title>
+  <meta name="description" content="Estime sua carga máxima (1RM) com segurança usando Epley, Brzycki e Lombardi e veja a tabela exata de cargas de 95% a 60% para força, hipertrofia e resistência." />
+
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Calculadora de 1RM e Zonas de Carga | Melhor Forma Play" />
+  <meta property="og:description" content="Descubra seu 1RM estimado sem precisar testar carga máxima até a falha e monte suas cargas de treino com precisão." />
+  <meta property="og:locale" content="pt_BR" />
+  <link rel="canonical" href="https://composicaocorporal.melhorformateam.com/1rm" />
+  <meta property="og:url" content="https://composicaocorporal.melhorformateam.com/1rm" />
+  <link rel="icon" type="image/svg+xml" href="/icon.svg" />
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "O que é 1RM na musculação?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "1RM significa 1 Repetição Máxima — a maior carga que você conseguiria mover uma única vez com boa técnica. Estimá-la por fórmulas matemáticas permite prescrever percentuais de carga com muito mais segurança para articulações e tendões."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Quantas repetições devo usar para ter a estimativa mais precisa?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "As equações de Epley e Brzycki têm maior precisão entre 3 e 10 repetições próximas do esforço máximo (RIR 0 a 1). Acima de 12 repetições a margem de erro aumenta."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Qual percentual de 1RM é melhor para hipertrofia e longevidade?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "A faixa de 70% a 85% de 1RM (cerca de 6 a 12 repetições controladas) oferece excelente estímulo para ganho de massa muscular e força sem sobrecarregar desnecessariamente as articulações."
+        }
+      }
+    ]
+  }
+  </script>
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            brand: { 50: '#ecfeff', 100: '#cffafe', 500: '#06b6d4', 600: '#0891b2', 700: '#0e7490', 900: '#164e63' }
+          }
+        }
+      }
+    };
+  </script>
+  <script>
+    (function () {
+      try {
+        var p = new URLSearchParams(window.location.search);
+        var t = p.get('tema');
+        var s = localStorage.getItem('bf_calc_theme');
+        var d = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+        if (t === 'dark' || (t !== 'light' && (s ? s === 'dark' : d))) document.documentElement.classList.add('dark');
+      } catch (e) {}
+    })();
+  </script>
+
+  <style>
+    .collapsible { display: grid; grid-template-rows: 0fr; opacity: 0; transition: grid-template-rows 0.3s ease, opacity 0.25s ease; }
+    .collapsible > .collapsible-inner { overflow: hidden; }
+    .collapsible.is-open { grid-template-rows: 1fr; opacity: 1; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 min-h-screen font-sans antialiased transition-colors duration-200">
+
+  <header class="sticky top-0 z-30 backdrop-blur-md bg-white/90 dark:bg-slate-900/90 border-b border-slate-200 dark:border-slate-800">
+    <div class="max-w-3xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-500 to-blue-600 flex items-center justify-center text-white font-bold shadow-sm select-none" aria-hidden="true">
+          🏋️
+        </div>
+        <div>
+          <h1 class="text-sm sm:text-base font-bold leading-tight tracking-tight">Calculadora de 1RM</h1>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400">Epley • Brzycki • Lombardi</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button id="toggleAdsBtn" type="button" aria-pressed="false"
+          class="text-xs font-medium px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition flex items-center gap-1.5">
+          <span class="w-2 h-2 rounded-full bg-amber-400"></span>
+          <span class="hidden sm:inline">Preview Anúncios</span>
+          <span class="sm:hidden">Anúncios</span>
+        </button>
+
+        <button id="themeToggleBtn" type="button" aria-label="Alternar tema claro ou escuro"
+          class="p-2 rounded-lg border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+          <span id="themeIcon" aria-hidden="true">🌙</span>
+        </button>
+      </div>
+    </div>
+    <nav id="toolsSubNav" aria-label="Navegação entre calculadoras" class="border-t border-slate-100 dark:border-slate-800/80"></nav>
+  </header>
+
+  <main class="max-w-3xl mx-auto px-4 py-6 space-y-6">
+
+    <section class="ad-slot hidden rounded-xl border-2 border-dashed border-amber-400/70 bg-amber-50/70 dark:bg-amber-950/20 p-4 text-center" data-ad-slot="top">
+      <p class="text-xs font-semibold uppercase tracking-wider text-amber-700 dark:text-amber-300">Espaço Google AdSense — Banner Superior (728x90 / Responsivo)</p>
+      <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">Gerenciado centralmente em <code>tools-config.js</code>.</p>
+    </section>
+
+    <!-- Formulário -->
+    <section class="bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-800 p-5 sm:p-6">
+      <div class="mb-5">
+        <h2 class="text-xl sm:text-2xl font-extrabold tracking-tight text-slate-900 dark:text-white">
+          Calcule seu 1RM e Zonas de Carga
+        </h2>
+        <p class="text-sm text-slate-600 dark:text-slate-400 mt-1.5">
+          Informe uma série bem executada (entre 2 e 12 repetições) para descobrir sua carga máxima estimada e os pesos ideais para cada zona de treino.
+        </p>
+      </div>
+
+      <form id="rmForm" class="space-y-4" novalidate>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div>
+            <label for="exercise" class="block text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400 mb-1.5">
+              Exercício <span class="font-normal normal-case text-slate-400">(opcional)</span>
+            </label>
+            <input id="exercise" type="text" placeholder="Ex: Supino Reto" maxlength="50"
+              class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-2.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-brand-500" />
+          </div>
+
+          <div>
+            <label for="load" class="block text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400 mb-1.5">Carga Levantada (kg)</label>
+            <div class="relative">
+              <input id="load" type="text" inputmode="decimal" autocomplete="off" placeholder="Ex: 60" required
+                class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-2.5 pr-10 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-brand-500" />
+              <span class="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-slate-400 font-semibold pointer-events-none">kg</span>
+            </div>
+          </div>
+
+          <div>
+            <label for="reps" class="block text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400 mb-1.5">Repetições (1 a 15)</label>
+            <div class="relative">
+              <input id="reps" type="text" inputmode="numeric" autocomplete="off" placeholder="Ex: 8" required
+                class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-2.5 pr-12 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-brand-500" />
+              <span class="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-slate-400 font-semibold pointer-events-none">reps</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label for="formula" class="block text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400 mb-1.5">Equação de Referência</label>
+            <select id="formula" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-2.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-brand-500">
+              <option value="avg" selected>Média Epley + Brzycki (Recomendado)</option>
+              <option value="epley">Epley (Ótima para 5–10 reps)</option>
+              <option value="brzycki">Brzycki (Conservadora / 2–8 reps)</option>
+              <option value="lombardi">Lombardi (Levemente mais conservadora)</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="step" class="block text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400 mb-1.5">Arredondamento de Anilhas</label>
+            <select id="step" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-2.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-brand-500">
+              <option value="0.5">Preciso (0,5 kg)</option>
+              <option value="1" selected>Padrão academia (1 kg)</option>
+              <option value="2">Anilhas pares (2 kg)</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="errorBox" role="alert" aria-live="assertive"
+          class="hidden rounded-xl bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-800 px-4 py-3 text-sm text-red-700 dark:text-red-300"></div>
+
+        <div class="flex flex-col sm:flex-row gap-3 pt-2">
+          <button type="submit"
+            class="flex-1 rounded-xl bg-gradient-to-r from-indigo-600 to-blue-600 hover:from-indigo-700 hover:to-blue-700 text-white font-bold py-3 px-6 shadow-sm transition active:scale-[0.99]">
+            Calcular 1RM e Tabela de Cargas
+          </button>
+          <button type="button" id="resetBtn"
+            class="rounded-xl border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 px-5 py-3 text-sm font-semibold transition">
+            Limpar
+          </button>
+        </div>
+      </form>
+    </section>
+
+    <!-- Resultados -->
+    <section id="resultSection" aria-live="polite" class="hidden space-y-5">
+      <div class="bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-800 p-5 sm:p-6 space-y-5">
+        <div class="text-center">
+          <span id="rmSubtitle" class="text-xs font-semibold uppercase tracking-widest text-slate-500 dark:text-slate-400">Seu 1RM Estimado</span>
+          <div id="rmMainVal" class="text-5xl sm:text-6xl font-black tracking-tight mt-1 text-indigo-600 dark:text-indigo-400 tabular-nums">-- kg</div>
+          <p id="rmFormulaNote" class="text-xs text-slate-500 dark:text-slate-400 mt-1.5"></p>
+        </div>
+
+        <div id="highRepsWarn" class="hidden rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/60 px-4 py-2.5 text-xs text-amber-800 dark:text-amber-300">
+          Aviso: acima de 12 repetições as fórmulas de 1RM perdem precisão. Para melhor exatidão, use uma série firme entre 3 e 10 repetições.
+        </div>
+
+        <!-- Comparação entre fórmulas -->
+        <div class="grid grid-cols-3 gap-2.5 text-center">
+          <div class="rounded-xl bg-slate-50 dark:bg-slate-800/60 p-3">
+            <p class="text-[11px] font-semibold text-slate-500 dark:text-slate-400">Epley</p>
+            <p id="cmpEpley" class="text-base font-extrabold mt-0.5 tabular-nums">-- kg</p>
+          </div>
+          <div class="rounded-xl bg-slate-50 dark:bg-slate-800/60 p-3">
+            <p class="text-[11px] font-semibold text-slate-500 dark:text-slate-400">Brzycki</p>
+            <p id="cmpBrzycki" class="text-base font-extrabold mt-0.5 tabular-nums">-- kg</p>
+          </div>
+          <div class="rounded-xl bg-slate-50 dark:bg-slate-800/60 p-3">
+            <p class="text-[11px] font-semibold text-slate-500 dark:text-slate-400">Lombardi</p>
+            <p id="cmpLombardi" class="text-base font-extrabold mt-0.5 tabular-nums">-- kg</p>
+          </div>
+        </div>
+
+        <!-- Ações -->
+        <div class="flex flex-wrap items-center justify-center gap-2.5">
+          <button id="saveHistoryBtn" type="button"
+            class="inline-flex items-center gap-2 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 font-semibold text-sm px-4 py-2.5 hover:opacity-90 disabled:opacity-60 disabled:cursor-not-allowed transition">
+            <span aria-hidden="true">💾</span>
+            <span id="saveHistoryText">Salvar Marca de Força</span>
+          </button>
+
+          <button id="copyResultBtn" type="button"
+            class="inline-flex items-center gap-2 rounded-xl border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 font-semibold text-sm px-4 py-2.5 transition">
+            <span aria-hidden="true">📋</span>
+            <span id="copyResultText">Copiar Tabela</span>
+          </button>
+        </div>
+
+        <!-- Tabela de Zonas de %1RM -->
+        <div class="overflow-hidden rounded-xl border border-slate-200 dark:border-slate-800">
+          <div class="bg-indigo-950 text-white px-4 py-3 text-center">
+            <h3 class="text-sm font-bold">Tabela de Cargas de Treino (% de 1RM)</h3>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-sm text-left">
+              <thead>
+                <tr class="bg-slate-100 dark:bg-slate-800/80 text-slate-600 dark:text-slate-300">
+                  <th class="py-2.5 px-3 sm:px-4 font-semibold">% 1RM</th>
+                  <th class="py-2.5 px-3 sm:px-4 font-semibold">Carga</th>
+                  <th class="py-2.5 px-3 sm:px-4 font-semibold">Reps Est.</th>
+                  <th class="py-2.5 px-3 sm:px-4 font-semibold text-right">Foco Principal</th>
+                </tr>
+              </thead>
+              <tbody id="zonesTableBody" class="divide-y divide-slate-200 dark:divide-slate-800"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- CTA App -->
+      <div id="appCtaCard" class="rounded-2xl bg-gradient-to-br from-slate-900 via-brand-900 to-teal-900 text-white p-6 shadow-md">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <span data-cta-badge class="inline-block text-[11px] font-bold uppercase tracking-wider bg-white/15 px-2.5 py-1 rounded-full mb-2">Melhor Forma Play 40+</span>
+            <h3 data-cta-title class="text-lg sm:text-xl font-extrabold leading-snug">Progrida suas cargas com técnica impecável</h3>
+            <p data-cta-desc class="text-sm text-slate-200 mt-1">No app você tem fichas com progressão inteligente e demonstrações em vídeo para evoluir força sem lesões.</p>
+          </div>
+          <a data-cta-link href="https://treinos.melhorformateam.com" class="shrink-0 inline-flex items-center justify-center rounded-xl bg-brand-500 hover:bg-brand-600 text-white font-bold text-sm px-5 py-3 shadow transition">
+            Conhecer o App →
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <section class="ad-slot hidden rounded-xl border-2 border-dashed border-amber-400/70 bg-amber-50/70 dark:bg-amber-950/20 p-4 text-center" data-ad-slot="middle">
+      <p class="text-xs font-semibold uppercase tracking-wider text-amber-700 dark:text-amber-300">Espaço Google AdSense — Bloco In-Article / Retângulo (336x280)</p>
+      <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">Gerenciado centralmente em <code>tools-config.js</code>.</p>
+    </section>
+
+    <!-- Histórico Local de Marcas de Força -->
+    <section class="bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-800 p-5 sm:p-6">
+      <div class="flex items-center justify-between gap-2 mb-4">
+        <div>
+          <h3 class="text-base sm:text-lg font-bold">Suas Marcas de 1RM Salvas</h3>
+          <p class="text-xs text-slate-500 dark:text-slate-400">Acompanhe sua progressão de força por exercício.</p>
+        </div>
+        <button id="clearHistoryBtn" type="button"
+          class="hidden text-xs font-semibold text-rose-600 hover:text-rose-700 dark:text-rose-400 px-2.5 py-1 rounded-lg hover:bg-rose-50 dark:hover:bg-rose-950/40 transition">
+          Limpar tudo
+        </button>
+      </div>
+
+      <div id="historyEmpty" class="text-center py-6 px-4 text-sm text-slate-500 dark:text-slate-400 border border-dashed border-slate-200 dark:border-slate-800 rounded-xl">
+        Nenhuma marca salva ainda. Calcule um exercício e clique em <strong>"Salvar Marca de Força"</strong>.
+      </div>
+      <div id="historyList" class="space-y-2"></div>
+    </section>
+
+    <section id="relatedToolsSection"></section>
+
+    <!-- FAQ -->
+    <section class="bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-800 p-5 sm:p-6">
+      <h3 class="text-base sm:text-lg font-bold mb-4">Perguntas Frequentes</h3>
+      <div class="divide-y divide-slate-200 dark:divide-slate-800">
+        <div class="py-3">
+          <button type="button" class="faq-btn w-full flex items-center justify-between gap-3 text-left font-semibold text-sm" aria-expanded="false">
+            <span>Por que estimar o 1RM em vez de testar na prática?</span>
+            <span class="faq-icon text-slate-400 text-lg leading-none shrink-0">+</span>
+          </button>
+          <div class="collapsible">
+            <div class="collapsible-inner">
+              <p class="text-sm text-slate-600 dark:text-slate-400 pt-2 leading-relaxed">
+                Testes reais de 1 repetição máxima geram altíssimo estresse articular e neural. A estimativa submáxima (com 5 a 10 reps bem executadas) entrega praticamente a mesma referência para prescrever cargas com risco mínimo.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <div class="py-3">
+          <button type="button" class="faq-btn w-full flex items-center justify-between gap-3 text-left font-semibold text-sm" aria-expanded="false">
+            <span>Devo somar o peso da barra na carga levantada?</span>
+            <span class="faq-icon text-slate-400 text-lg leading-none shrink-0">+</span>
+          </button>
+          <div class="collapsible">
+            <div class="collapsible-inner">
+              <p class="text-sm text-slate-600 dark:text-slate-400 pt-2 leading-relaxed">
+                Sim! Inclua o peso total movido (barra + anilhas de ambos os lados). Em exercícios com halteres, use a soma dos dois halteres ou mantenha sempre o mesmo padrão (ex.: peso de 1 halter) para comparar sua evolução.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="text-center text-xs text-slate-500 dark:text-slate-400 pb-6">
+      Estimativa educativa baseada nas equações de Epley, Brzycki e Lombardi. Priorize sempre amplitude controlada e segurança articular.
+    </footer>
+  </main>
+
+  <script src="/tools-config.js"></script>
+  <script src="/tools-shared.js"></script>
+  <script>
+    (() => {
+      'use strict';
+      const T = window.MFTools;
+      T.initShell('1rm');
+
+      const STORAGE_KEY = 'mf_1rm_history_v1';
+      const formEl = document.getElementById('rmForm');
+      const exerciseEl = document.getElementById('exercise');
+      const loadEl = document.getElementById('load');
+      const repsEl = document.getElementById('reps');
+      const formulaEl = document.getElementById('formula');
+      const stepEl = document.getElementById('step');
+      const errorBox = document.getElementById('errorBox');
+      const resultSection = document.getElementById('resultSection');
+      const saveHistoryBtn = document.getElementById('saveHistoryBtn');
+      const saveHistoryText = document.getElementById('saveHistoryText');
+      const copyResultBtn = document.getElementById('copyResultBtn');
+      const copyResultText = document.getElementById('copyResultText');
+      const historyListEl = document.getElementById('historyList');
+      const clearHistoryBtn = document.getElementById('clearHistoryBtn');
+
+      let lastResult = null;
+      let isSaved = false;
+      let isConfirmingClear = false;
+      let clearTimer = null;
+
+      function showError(msg) {
+        errorBox.textContent = msg;
+        errorBox.classList.remove('hidden');
+      }
+      function hideError() {
+        errorBox.textContent = '';
+        errorBox.classList.add('hidden');
+      }
+
+      function roundToStep(val, step) {
+        return Math.round(val / step) * step;
+      }
+
+      const ZONES = [
+        { pct: 95, reps: '1–2',   focus: 'Força Máxima',       highlight: false },
+        { pct: 90, reps: '3–4',   focus: 'Força Pura',         highlight: false },
+        { pct: 85, reps: '5–6',   focus: 'Força & Hipertrofia', highlight: false },
+        { pct: 80, reps: '7–8',   focus: 'Hipertrofia Forte',  highlight: true },
+        { pct: 75, reps: '9–10',  focus: 'Hipertrofia Ideal',  highlight: true },
+        { pct: 70, reps: '11–12', focus: 'Hipertrofia / Controle', highlight: false },
+        { pct: 65, reps: '13–15', focus: 'Resistência Muscular', highlight: false },
+        { pct: 60, reps: '15–20', focus: 'Aquecimento / Base', highlight: false }
+      ];
+
+      formEl.addEventListener('submit', (e) => {
+        e.preventDefault();
+        hideError();
+
+        const exercise = exerciseEl.value.trim() || 'Exercício Geral';
+        const load = T.parseNum(loadEl.value);
+        const reps = T.parseNum(repsEl.value);
+        const formula = formulaEl.value;
+        const step = parseFloat(stepEl.value);
+
+        if (isNaN(load) || load <= 0 || load > 1000) return showError('Informe uma carga válida em kg (entre 1 e 1000 kg).');
+        if (isNaN(reps) || !Number.isInteger(reps) || reps < 1 || reps > 15) return showError('Informe um número inteiro de repetições entre 1 e 15.');
+
+        const epley = reps === 1 ? load : load * (1 + reps / 30);
+        const brzycki = reps === 1 ? load : load * (36 / (37 - reps));
+        const lombardi = reps === 1 ? load : load * Math.pow(reps, 0.10);
+
+        let mainRm;
+        let formulaLabel;
+        if (formula === 'epley') { mainRm = epley; formulaLabel = 'Equação de Epley'; }
+        else if (formula === 'brzycki') { mainRm = brzycki; formulaLabel = 'Equação de Brzycki'; }
+        else if (formula === 'lombardi') { mainRm = lombardi; formulaLabel = 'Equação de Lombardi'; }
+        else { mainRm = (epley + brzycki) / 2; formulaLabel = 'Média Epley + Brzycki'; }
+
+        const mainRounded = Math.round(mainRm * 10) / 10;
+
+        document.getElementById('rmSubtitle').textContent = `1RM Estimado — ${exercise}`;
+        document.getElementById('rmMainVal').textContent = `${T.formatBR(mainRounded)} kg`;
+        document.getElementById('rmFormulaNote').textContent = `Baseado em ${T.formatBR(load)} kg × ${reps} reps (${formulaLabel})`;
+        document.getElementById('highRepsWarn').classList.toggle('hidden', reps <= 12);
+
+        document.getElementById('cmpEpley').textContent = `${T.formatBR(epley)} kg`;
+        document.getElementById('cmpBrzycki').textContent = `${T.formatBR(brzycki)} kg`;
+        document.getElementById('cmpLombardi').textContent = `${T.formatBR(lombardi)} kg`;
+
+        const zoneRows = ZONES.map(z => {
+          const w = roundToStep((mainRounded * z.pct) / 100, step);
+          return { ...z, weight: w };
+        });
+
+        document.getElementById('zonesTableBody').innerHTML = zoneRows.map(z => `
+          <tr class="${z.highlight ? 'bg-indigo-50/70 dark:bg-indigo-950/30 font-semibold' : 'bg-white dark:bg-slate-900'}">
+            <td class="py-2.5 px-3 sm:px-4 font-bold">${z.pct}%</td>
+            <td class="py-2.5 px-3 sm:px-4 font-extrabold text-indigo-600 dark:text-indigo-400 tabular-nums">${T.formatBR(z.weight, step < 1 ? 1 : 0)} kg</td>
+            <td class="py-2.5 px-3 sm:px-4 text-slate-600 dark:text-slate-300">${z.reps}</td>
+            <td class="py-2.5 px-3 sm:px-4 text-right text-xs sm:text-sm">${z.focus}</td>
+          </tr>
+        `).join('');
+
+        const now = new Date();
+        lastResult = {
+          id: T.generateId(),
+          date: now.toLocaleDateString('pt-BR'),
+          exercise,
+          load,
+          reps,
+          rm: mainRounded,
+          zoneRows,
+          step
+        };
+        isSaved = false;
+        saveHistoryBtn.disabled = false;
+        saveHistoryText.textContent = 'Salvar Marca de Força';
+        copyResultText.textContent = 'Copiar Tabela';
+
+        resultSection.classList.remove('hidden');
+        resultSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+
+      document.getElementById('resetBtn').addEventListener('click', () => {
+        formEl.reset();
+        hideError();
+        lastResult = null;
+        isSaved = false;
+        resultSection.classList.add('hidden');
+      });
+
+      copyResultBtn.addEventListener('click', async () => {
+        if (!lastResult) return;
+        const lines = [
+          `🏋️ 1RM Estimado — ${lastResult.exercise} (${lastResult.date})`,
+          `• Base: ${T.formatBR(lastResult.load)} kg × ${lastResult.reps} reps → 1RM: ${T.formatBR(lastResult.rm)} kg`,
+          ...lastResult.zoneRows.slice(0, 6).map(z =>
+            `• ${z.pct}%: ${T.formatBR(z.weight, lastResult.step < 1 ? 1 : 0)} kg (${z.reps} reps — ${z.focus})`
+          )
+        ];
+        if (await T.copyText(lines.join('\n'))) {
+          copyResultText.textContent = '✓ Copiado!';
+          setTimeout(() => { copyResultText.textContent = 'Copiar Tabela'; }, 2500);
+        }
+      });
+
+      function getHistory() {
+        const arr = T.safeStorage.getJSON(STORAGE_KEY, []);
+        return Array.isArray(arr) ? arr.filter(i => i && typeof i.rm === 'number') : [];
+      }
+      function setHistory(arr) { T.safeStorage.setJSON(STORAGE_KEY, arr); }
+
+      function resetClearConfirm() {
+        isConfirmingClear = false;
+        if (clearTimer) clearTimeout(clearTimer);
+        clearHistoryBtn.textContent = 'Limpar tudo';
+      }
+
+      function renderHistory() {
+        const history = getHistory();
+        const emptyEl = document.getElementById('historyEmpty');
+        resetClearConfirm();
+
+        if (!history.length) {
+          emptyEl.classList.remove('hidden');
+          clearHistoryBtn.classList.add('hidden');
+          historyListEl.innerHTML = '';
+          return;
+        }
+        emptyEl.classList.add('hidden');
+        clearHistoryBtn.classList.remove('hidden');
+
+        historyListEl.innerHTML = [...history].reverse().map(item => `
+          <div class="flex items-center justify-between rounded-xl border border-slate-200 dark:border-slate-800 px-4 py-2.5 text-sm">
+            <div class="flex items-center gap-3 min-w-0">
+              <span class="font-extrabold text-indigo-600 dark:text-indigo-400 text-base tabular-nums shrink-0">${T.formatBR(item.rm)} kg</span>
+              <div class="min-w-0">
+                <p class="font-semibold leading-tight truncate">${T.escapeHtml(item.exercise)}</p>
+                <p class="text-[11px] text-slate-500 dark:text-slate-400">${T.formatBR(item.load)} kg × ${item.reps} reps • ${T.escapeHtml(item.date)}</p>
+              </div>
+            </div>
+            <button type="button" data-delete-id="${T.escapeHtml(item.id)}"
+              class="text-xs text-slate-400 hover:text-rose-500 px-2 py-1 rounded transition shrink-0" aria-label="Remover marca">✕</button>
+          </div>
+        `).join('');
+      }
+
+      historyListEl.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-delete-id]');
+        if (!btn) return;
+        const id = btn.getAttribute('data-delete-id');
+        setHistory(getHistory().filter(item => String(item.id) !== String(id)));
+        renderHistory();
+      });
+
+      saveHistoryBtn.addEventListener('click', () => {
+        if (!lastResult || isSaved) return;
+        const history = getHistory();
+        history.push({
+          id: lastResult.id,
+          date: lastResult.date,
+          exercise: lastResult.exercise,
+          load: lastResult.load,
+          reps: lastResult.reps,
+          rm: lastResult.rm
+        });
+        setHistory(history);
+        isSaved = true;
+        saveHistoryBtn.disabled = true;
+        saveHistoryText.textContent = '✓ Marca Salva';
+        renderHistory();
+      });
+
+      clearHistoryBtn.addEventListener('click', () => {
+        if (!isConfirmingClear) {
+          isConfirmingClear = true;
+          clearHistoryBtn.textContent = 'Confirmar limpeza?';
+          clearTimer = setTimeout(resetClearConfirm, 4000);
+          return;
+        }
+        setHistory([]);
+        renderHistory();
+      });
+
+      renderHistory();
+    })();
+  </script>
+</body>
+</html>
