@@ -323,6 +323,8 @@
         </div>
       </div>
 
+      <div id="leadCaptureBox"></div>
+
       <div id="appCtaCard" class="rounded-2xl bg-gradient-to-br from-slate-900 via-brand-900 to-teal-900 text-white p-6 shadow-md">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
@@ -656,6 +658,57 @@
         saveHistoryBtn.disabled = false;
         saveHistoryText.textContent = 'Salvar no Meu Histórico';
         copyResultText.textContent = 'Copiar Resultado';
+
+        const summaryLines = [
+          `📊 Percentual de Gordura Corporal (${lastResult.date})`,
+          `• Gordura Corporal: ${T.formatBR(lastResult.bf)}% (${lastResult.category})`
+        ];
+        const cardMetrics = [];
+        if (lastResult.weight !== null) {
+          summaryLines.push(`• Peso: ${T.formatBR(lastResult.weight)} kg`);
+          summaryLines.push(`• Massa Magra: ${T.formatBR(lastResult.leanMass)} kg`);
+          summaryLines.push(`• Massa Gorda: ${T.formatBR(lastResult.fatMass)} kg`);
+          summaryLines.push(`• IMC: ${T.formatBR(lastResult.bmi)} (${T.classifyBMI(lastResult.bmi)})`);
+          cardMetrics.push(
+            { label: 'Massa Magra', value: `${T.formatBR(lastResult.leanMass)} kg` },
+            { label: 'Massa Gorda', value: `${T.formatBR(lastResult.fatMass)} kg` },
+            { label: 'Peso Corporal', value: `${T.formatBR(lastResult.weight)} kg` },
+            { label: 'IMC', value: `${T.formatBR(lastResult.bmi)} (${T.classifyBMI(lastResult.bmi)})` }
+          );
+        } else {
+          cardMetrics.push(
+            { label: 'Altura', value: `${height} cm` },
+            { label: 'Faixa Etária', value: ageGroupEl.options[ageGroupEl.selectedIndex].text }
+          );
+        }
+
+        T.renderLeadCaptureBox('leadCaptureBox', {
+          calculatorSlug: 'gordura-corporal',
+          primaryMetric: `${T.formatBR(bfRounded)}% (${meta.name})`,
+          summaryText: summaryLines.join('\n'),
+          payload: {
+            gender,
+            ageGroup,
+            height,
+            waist,
+            neck,
+            hip: gender === 'female' ? hip : null,
+            bf: bfRounded,
+            category: meta.name,
+            weight: lastResult.weight,
+            leanMass: lastResult.leanMass,
+            fatMass: lastResult.fatMass,
+            bmi: lastResult.bmi
+          },
+          card: {
+            title: 'Percentual de Gordura',
+            subtitle: `Método Marinha EUA • ${lastResult.date}`,
+            heroValue: `${T.formatBR(bfRounded)}%`,
+            heroBadge: meta.name,
+            metrics: cardMetrics,
+            filename: 'avaliacao-gordura-corporal'
+          }
+        });
 
         resultSection.classList.remove('hidden');
         resultSection.scrollIntoView({ behavior: 'smooth', block: 'start' });

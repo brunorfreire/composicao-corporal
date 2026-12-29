@@ -2,8 +2,8 @@
  * Configuração Centralizada — Avaliação Física & Composição Corporal
  * Domínio oficial: https://composicaocorporal.melhorformateam.com
  *
- * Edite este único arquivo para ativar o Google AdSense ou atualizar links de CTA
- * em todas as calculadoras simultaneamente.
+ * Edite este único arquivo para ativar o Google AdSense, atualizar links de CTA,
+ * definir o WhatsApp do treinador ou ajustar a captação de leads em todas as calculadoras.
  */
 window.MF_TOOLS_CONFIG = {
   brandName: 'Melhor Forma Team',
@@ -17,6 +17,21 @@ window.MF_TOOLS_CONFIG = {
   ctaDescription:
     'Acesse o aplicativo de treinos da Melhor Forma Team com fichas estruturadas em vídeo, progressão inteligente e foco em saúde e longevidade.',
   ctaButtonText: 'Acessar App de Treinos →',
+
+  // =========================================================================
+  // CAPTAÇÃO DE LEADS (WhatsApp + Supabase) — Oculto automaticamente no ?modo=app
+  // Os leads são salvos com segurança (RLS INSERT-only público; leitura apenas Admin/Treinador).
+  // =========================================================================
+  leadCapture: {
+    enabled: true,
+    supabaseUrl: 'https://fjzikpukrwarjjfwsgek.supabase.co',
+    supabasePublishableKey: 'sb_publishable_cPwLOVdQ6Lb0vGl4LW8KJQ_8vZuoK3z',
+    table: 'calculator_leads',
+    // Opcional: preencha com seu WhatsApp (DDI + DDD + Número, ex: '5511999999999')
+    // para exibir também o botão "Enviar para o Treinador analisar no WhatsApp"
+    trainerWhatsApp: '',
+    trainerName: 'Treinador Melhor Forma Team'
+  },
 
   // =========================================================================
   // GOOGLE ADSENSE (Carregado SOMENTE fora do ?modo=app)

@@ -260,6 +260,8 @@
         </div>
       </div>
 
+      <div id="leadCaptureBox"></div>
+
       <!-- CTA App -->
       <div id="appCtaCard" class="rounded-2xl bg-gradient-to-br from-slate-900 via-brand-900 to-teal-900 text-white p-6 shadow-md">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -457,6 +459,34 @@
         saveHistoryBtn.disabled = false;
         saveHistoryText.textContent = 'Salvar Marca de Força';
         copyResultText.textContent = 'Copiar Tabela';
+
+        const rmSummary = [
+          `🏋️ 1RM Estimado — ${exercise} (${lastResult.date})`,
+          `• Base: ${T.formatBR(load)} kg × ${reps} reps → 1RM: ${T.formatBR(mainRounded)} kg`,
+          ...zoneRows.slice(0, 6).map(z =>
+            `• ${z.pct}%: ${T.formatBR(z.weight, step < 1 ? 1 : 0)} kg (${z.reps} reps — ${z.focus})`
+          )
+        ].join('\n');
+
+        T.renderLeadCaptureBox('leadCaptureBox', {
+          calculatorSlug: '1rm',
+          primaryMetric: `${T.formatBR(mainRounded)} kg (${exercise})`,
+          summaryText: rmSummary,
+          payload: { exercise, load, reps, rm: mainRounded, formula },
+          card: {
+            title: `1RM — ${exercise}`,
+            subtitle: `${T.formatBR(load)} kg × ${reps} reps • ${lastResult.date}`,
+            heroValue: `${T.formatBR(mainRounded)} kg`,
+            heroBadge: '1 Repetição Máxima Estimada',
+            metrics: [
+              { label: 'Força (90%)', value: `${T.formatBR(zoneRows[1].weight, step < 1 ? 1 : 0)} kg` },
+              { label: 'Hipertrofia (80%)', value: `${T.formatBR(zoneRows[3].weight, step < 1 ? 1 : 0)} kg` },
+              { label: 'Hipertrofia (75%)', value: `${T.formatBR(zoneRows[4].weight, step < 1 ? 1 : 0)} kg` },
+              { label: 'Resistência (65%)', value: `${T.formatBR(zoneRows[6].weight, step < 1 ? 1 : 0)} kg` }
+            ],
+            filename: 'avaliacao-1rm-cargas'
+          }
+        });
 
         resultSection.classList.remove('hidden');
         resultSection.scrollIntoView({ behavior: 'smooth', block: 'start' });

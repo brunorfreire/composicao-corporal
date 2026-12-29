@@ -1,7 +1,8 @@
 /**
  * Runtime Compartilhado — Avaliação Física & Composição Corporal (Melhor Forma Team)
  * Storage seguro, tema claro/escuro sem flash, modo híbrido (?modo=app),
- * carregamento centralizado do AdSense, navegação cruzada e perfil compartilhado.
+ * carregamento centralizado do AdSense, captação de leads (WhatsApp + Supabase),
+ * geração de Card PNG para salvar/compartilhar, navegação cruzada e perfil compartilhado.
  */
 (() => {
   'use strict';
@@ -136,6 +137,470 @@
     return next;
   }
 
+  // =========================================================================
+  // TELEFONE / WHATSAPP BR
+  // =========================================================================
+  function formatWhatsAppMask(raw) {
+    let d = String(raw || '').replace(/\D/g, '');
+    if (d.startsWith('55') && d.length > 11) d = d.slice(2);
+    d = d.slice(0, 11);
+    if (d.length <= 2) return d;
+    if (d.length <= 6) return `(${d.slice(0, 2)}) ${d.slice(2)}`;
+    if (d.length <= 10) return `(${d.slice(0, 2)}) ${d.slice(2, 6)}-${d.slice(6)}`;
+    return `(${d.slice(0, 2)}) ${d.slice(2, 7)}-${d.slice(7)}`;
+  }
+
+  function normalizeWhatsAppBR(raw) {
+    const d = String(raw || '').replace(/\D/g, '');
+    if (d.length === 10 || d.length === 11) return `55${d}`;
+    if (d.length >= 12 && d.length <= 15) return d;
+    return '';
+  }
+
+  // =========================================================================
+  // GERAÇÃO DE CARD VISUAL PNG (100% client-side via Canvas)
+  // =========================================================================
+  function drawRoundedRect(ctx, x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  }
+
+  function downloadResultCard(card) {
+    const W = 1080;
+    const H = 1350;
+    const canvas = document.createElement('canvas');
+    canvas.width = W;
+    canvas.height = H;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return false;
+
+    // Fundo escuro sofisticado
+    const bgGrad = ctx.createLinearGradient(0, 0, W, H);
+    bgGrad.addColorStop(0, '#020617');
+    bgGrad.addColorStop(0.55, '#0f172a');
+    bgGrad.addColorStop(1, '#082f49');
+    ctx.fillStyle = bgGrad;
+    ctx.fillRect(0, 0, W, H);
+
+    // Glow decorativo superior
+    const rad = ctx.createRadialGradient(W / 2, 260, 40, W / 2, 260, 520);
+    rad.addColorStop(0, 'rgba(6, 182, 212, 0.24)');
+    rad.addColorStop(1, 'rgba(6, 182, 212, 0)');
+    ctx.fillStyle = rad;
+    ctx.fillRect(0, 0, W, 800);
+
+    // Card central
+    drawRoundedRect(ctx, 72, 96, W - 144, H - 192, 42);
+    ctx.fillStyle = 'rgba(15, 23, 42, 0.86)';
+    ctx.fill();
+    ctx.lineWidth = 3;
+    ctx.strokeStyle = 'rgba(6, 182, 212, 0.35)';
+    ctx.stroke();
+
+    // Badge topo
+    ctx.textAlign = 'center';
+    drawRoundedRect(ctx, W / 2 - 260, 152, 520, 54, 27);
+    ctx.fillStyle = 'rgba(6, 182, 212, 0.16)';
+    ctx.fill();
+    ctx.fillStyle = '#67e8f9';
+    ctx.font = '700 24px system-ui, -apple-system, Segoe UI, sans-serif';
+    ctx.fillText('MELHOR FORMA TEAM • AVALIAÇÃO FÍSICA', W / 2, 187);
+
+    // Título da calculadora + data
+    ctx.fillStyle = '#f8fafc';
+    ctx.font = '800 44px system-ui, -apple-system, Segoe UI, sans-serif';
+    ctx.fillText(String(card.title || 'Resultado'), W / 2, 286);
+
+    ctx.fillStyle = '#94a3b8';
+    ctx.font = '500 26px system-ui, -apple-system, Segoe UI, sans-serif';
+    ctx.fillText(String(card.subtitle || new Date().toLocaleDateString('pt-BR')), W / 2, 332);
+
+    // Métrica principal
+    ctx.fillStyle = '#22d3ee';
+    ctx.font = '900 128px system-ui, -apple-system, Segoe UI, sans-serif';
+    ctx.fillText(String(card.heroValue || '--'), W / 2, 505);
+
+    if (card.heroBadge) {
+      const badgeText = String(card.heroBadge).toUpperCase();
+      const bw = Math.min(680, Math.max(280, badgeText.length * 22 + 90));
+      drawRoundedRect(ctx, W / 2 - bw / 2, 545, bw, 64, 32);
+      ctx.fillStyle = 'rgba(16, 185, 129, 0.18)';
+      ctx.fill();
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = 'rgba(52, 211, 153, 0.45)';
+      ctx.stroke();
+      ctx.fillStyle = '#6ee7b7';
+      ctx.font = '800 28px system-ui, -apple-system, Segoe UI, sans-serif';
+      ctx.fillText(badgeText, W / 2, 587);
+    }
+
+    // Métricas secundárias (até 4 cards)
+    const items = Array.isArray(card.metrics) ? card.metrics.slice(0, 4) : [];
+    if (items.length) {
+      const cols = items.length === 1 ? 1 : 2;
+      const gap = 28;
+      const boxW = cols === 1 ? W - 260 : (W - 260 - gap) / 2;
+      const boxH = 148;
+      const startX = 130;
+      const startY = 665;
+
+      items.forEach((m, idx) => {
+        const col = idx % cols;
+        const row = Math.floor(idx / cols);
+        const x = startX + col * (boxW + gap);
+        const y = startY + row * (boxH + gap);
+
+        drawRoundedRect(ctx, x, y, boxW, boxH, 24);
+        ctx.fillStyle = 'rgba(30, 41, 59, 0.85)';
+        ctx.fill();
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.22)';
+        ctx.stroke();
+
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = '700 22px system-ui, -apple-system, Segoe UI, sans-serif';
+        ctx.fillText(String(m.label || '').toUpperCase(), x + boxW / 2, y + 52);
+
+        ctx.fillStyle = '#ffffff';
+        ctx.font = '800 38px system-ui, -apple-system, Segoe UI, sans-serif';
+        ctx.fillText(String(m.value || '--'), x + boxW / 2, y + 106);
+      });
+    }
+
+    // Linha divisória + Rodapé
+    ctx.strokeStyle = 'rgba(148, 163, 184, 0.22)';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(140, H - 250);
+    ctx.lineTo(W - 140, H - 250);
+    ctx.stroke();
+
+    ctx.fillStyle = '#cbd5e1';
+    ctx.font = '600 26px system-ui, -apple-system, Segoe UI, sans-serif';
+    ctx.fillText('Acompanhe sua evolução física a cada 2–4 semanas', W / 2, H - 195);
+
+    ctx.fillStyle = '#38bdf8';
+    ctx.font = '700 28px system-ui, -apple-system, Segoe UI, sans-serif';
+    ctx.fillText('composicaocorporal.melhorformateam.com', W / 2, H - 145);
+
+    try {
+      const link = document.createElement('a');
+      link.download = `${card.filename || 'avaliacao-fisica-melhor-forma'}.png`;
+      link.href = canvas.toDataURL('image/png');
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
+  // =========================================================================
+  // CAPTAÇÃO DE LEAD (WhatsApp + Supabase) + CARD PNG + DICA DE PRINT
+  // =========================================================================
+  async function saveLeadToSupabase(lead) {
+    const cfg = getConfig().leadCapture;
+    if (!cfg || !cfg.enabled || !cfg.supabaseUrl || !cfg.supabasePublishableKey) {
+      return { ok: false, skipped: true };
+    }
+    const endpoint = `${cfg.supabaseUrl.replace(/\/$/, '')}/rest/v1/${cfg.table || 'calculator_leads'}`;
+    try {
+      const res = await fetch(endpoint, {
+        method: 'POST',
+        headers: {
+          apikey: cfg.supabasePublishableKey,
+          'Content-Type': 'application/json',
+          Prefer: 'return=minimal'
+        },
+        body: JSON.stringify(lead)
+      });
+      return { ok: res.ok, status: res.status };
+    } catch {
+      return { ok: false, networkError: true };
+    }
+  }
+
+  function renderLeadCaptureBox(containerId, data) {
+    const container = document.getElementById(containerId);
+    if (!container) return;
+
+    const cfg = getConfig();
+    const lc = cfg.leadCapture || {};
+    const profile = getProfile();
+    const siteUrl = cfg.siteUrl || window.location.origin;
+
+    // Dentro do ?modo=app (alunos já logados): não pede cadastro/WhatsApp; exibe apenas Card PNG + dica de print
+    if (isAppMode || lc.enabled === false) {
+      container.innerHTML = `
+        <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-800/40 p-4 flex flex-col sm:flex-row items-center justify-between gap-3">
+          <div class="text-center sm:text-left">
+            <p class="text-sm font-bold text-slate-900 dark:text-white">Guarde este resultado</p>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Baixe o card visual em imagem ou faça um print desta tela para comparar sua evolução.</p>
+          </div>
+          <button type="button" data-download-card
+            class="shrink-0 inline-flex items-center gap-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-bold text-xs sm:text-sm px-4 py-2.5 transition">
+            <span aria-hidden="true">🖼️</span>
+            <span>Baixar Card (PNG)</span>
+          </button>
+        </div>
+      `;
+      const dlBtn = container.querySelector('[data-download-card]');
+      if (dlBtn && data.card) {
+        dlBtn.addEventListener('click', () => {
+          if (downloadResultCard(data.card)) {
+            dlBtn.innerHTML = '<span>✓</span><span>Card baixado!</span>';
+            setTimeout(() => { dlBtn.innerHTML = '<span aria-hidden="true">🖼️</span><span>Baixar Card (PNG)</span>'; }, 2500);
+          }
+        });
+      }
+      return;
+    }
+
+    const trainerDigits = normalizeWhatsAppBR(lc.trainerWhatsApp || '');
+
+    container.innerHTML = `
+      <div class="rounded-2xl border-2 border-emerald-500/35 bg-gradient-to-br from-emerald-50/80 via-white to-cyan-50/60 dark:from-emerald-950/30 dark:via-slate-900 dark:to-slate-900 p-5 sm:p-6 shadow-sm space-y-4">
+        <div class="flex items-start gap-3">
+          <div class="w-10 h-10 rounded-xl bg-emerald-500 text-white flex items-center justify-center text-lg shrink-0 shadow-sm" aria-hidden="true">
+            📲
+          </div>
+          <div>
+            <span class="inline-block text-[10px] font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-300 bg-emerald-100 dark:bg-emerald-900/50 px-2 py-0.5 rounded-full">
+              Grátis • Instantâneo
+            </span>
+            <h3 class="text-base sm:text-lg font-extrabold text-slate-900 dark:text-white mt-1 leading-snug">
+              Receba este resultado no seu WhatsApp
+            </h3>
+            <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400 mt-0.5">
+              Envie o resumo completo para o seu próprio WhatsApp para guardar e acompanhar sua evolução.
+            </p>
+          </div>
+        </div>
+
+        <form data-lead-form class="space-y-3" novalidate>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400 mb-1">Seu Nome *</label>
+              <input type="text" name="leadName" required maxlength="120" autocomplete="name"
+                value="${escapeHtml(profile.leadName || '')}"
+                placeholder="Ex: Carlos Silva"
+                class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3.5 py-2.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            </div>
+
+            <div>
+              <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400 mb-1">Seu WhatsApp (com DDD) *</label>
+              <input type="tel" name="leadWhatsApp" required inputmode="tel" autocomplete="tel"
+                value="${escapeHtml(profile.leadWhatsAppMasked || '')}"
+                placeholder="(11) 99999-9999"
+                class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3.5 py-2.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400 mb-1">
+              Seu E-mail <span class="font-normal normal-case text-slate-400">(opcional)</span>
+            </label>
+            <input type="email" name="leadEmail" maxlength="160" autocomplete="email"
+              value="${escapeHtml(profile.leadEmail || '')}"
+              placeholder="voce@exemplo.com"
+              class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3.5 py-2.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          </div>
+
+          <label class="flex items-start gap-2.5 text-xs text-slate-600 dark:text-slate-400 cursor-pointer select-none pt-0.5">
+            <input type="checkbox" name="leadConsent" required checked
+              class="mt-0.5 w-4 h-4 rounded border-slate-300 text-emerald-600 focus:ring-emerald-500 shrink-0" />
+            <span>Concordo em salvar meu contato para receber o resultado e conteúdos gratuitos da <strong>${escapeHtml(cfg.brandName)}</strong> (LGPD — você pode solicitar exclusão quando quiser).</span>
+          </label>
+
+          <div data-lead-error role="alert" class="hidden rounded-xl bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-800 px-3.5 py-2.5 text-xs font-medium text-red-700 dark:text-red-300"></div>
+
+          <div class="flex flex-col sm:flex-row gap-2.5 pt-1">
+            <button type="submit" data-lead-submit
+              class="flex-1 inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm px-5 py-3 shadow-sm transition active:scale-[0.99] disabled:opacity-60">
+              <span>Enviar para meu WhatsApp →</span>
+            </button>
+
+            ${trainerDigits ? `
+              <button type="button" data-send-trainer
+                class="inline-flex items-center justify-center gap-1.5 rounded-xl border border-emerald-500/50 bg-white dark:bg-slate-900 hover:bg-emerald-50 dark:hover:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 font-bold text-xs sm:text-sm px-4 py-3 transition">
+                <span>👨‍🏫 Enviar p/ Treinador</span>
+              </button>
+            ` : ''}
+          </div>
+        </form>
+
+        <!-- Confirmação pós-envio -->
+        <div data-lead-success class="hidden rounded-xl bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-300 dark:border-emerald-700/60 p-4 space-y-2.5">
+          <p class="text-sm font-bold text-emerald-800 dark:text-emerald-200">✓ Tudo certo! Seu resumo está pronto no WhatsApp.</p>
+          <p class="text-xs text-slate-600 dark:text-slate-300">Se o WhatsApp não abriu automaticamente, toque no botão abaixo:</p>
+          <div class="flex flex-wrap gap-2">
+            <a data-wa-direct-link href="#" target="_blank" rel="noopener noreferrer"
+              class="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs sm:text-sm px-4 py-2.5 transition">
+              <span>📲 Abrir no WhatsApp agora</span>
+            </a>
+            ${trainerDigits ? `
+              <a data-wa-trainer-link href="#" target="_blank" rel="noopener noreferrer"
+                class="inline-flex items-center gap-1.5 rounded-xl border border-emerald-500/50 text-emerald-700 dark:text-emerald-300 font-bold text-xs sm:text-sm px-4 py-2.5 hover:bg-emerald-100/60 dark:hover:bg-emerald-900/40 transition">
+                <span>👨‍🏫 Falar com o Treinador</span>
+              </a>
+            ` : ''}
+          </div>
+        </div>
+
+        <!-- Alternativa rápida sem cadastro: Baixar Card PNG ou Print -->
+        <div class="pt-3 border-t border-slate-200/80 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+          <p class="text-xs text-slate-500 dark:text-slate-400">
+            💡 Prefere não informar contato? <strong>Faça um print desta tela</strong> ou baixe o card pronto:
+          </p>
+          <button type="button" data-download-card
+            class="shrink-0 inline-flex items-center justify-center gap-1.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 text-xs font-bold px-3.5 py-2 transition">
+            <span aria-hidden="true">🖼️</span>
+            <span>Baixar Card (PNG)</span>
+          </button>
+        </div>
+      </div>
+    `;
+
+    const form = container.querySelector('[data-lead-form]');
+    const nameInput = form.querySelector('input[name="leadName"]');
+    const waInput = form.querySelector('input[name="leadWhatsApp"]');
+    const emailInput = form.querySelector('input[name="leadEmail"]');
+    const consentInput = form.querySelector('input[name="leadConsent"]');
+    const errEl = container.querySelector('[data-lead-error]');
+    const submitBtn = container.querySelector('[data-lead-submit]');
+    const trainerBtn = container.querySelector('[data-send-trainer]');
+    const successEl = container.querySelector('[data-lead-success]');
+    const waDirectLink = container.querySelector('[data-wa-direct-link]');
+    const waTrainerLink = container.querySelector('[data-wa-trainer-link]');
+    const dlBtn = container.querySelector('[data-download-card]');
+
+    // Máscara de WhatsApp em tempo real
+    waInput.addEventListener('input', () => {
+      waInput.value = formatWhatsAppMask(waInput.value);
+    });
+
+    if (dlBtn && data.card) {
+      dlBtn.addEventListener('click', () => {
+        if (downloadResultCard(data.card)) {
+          dlBtn.innerHTML = '<span>✓</span><span>Card baixado!</span>';
+          setTimeout(() => { dlBtn.innerHTML = '<span aria-hidden="true">🖼️</span><span>Baixar Card (PNG)</span>'; }, 2500);
+        }
+      });
+    }
+
+    async function handleLeadSubmit(targetMode) {
+      errEl.classList.add('hidden');
+      errEl.textContent = '';
+
+      const name = nameInput.value.trim();
+      const waDigits = normalizeWhatsAppBR(waInput.value);
+      const email = emailInput.value.trim();
+      const consent = consentInput.checked;
+
+      if (name.length < 2) {
+        errEl.textContent = 'Informe seu nome (pelo menos 2 letras).';
+        errEl.classList.remove('hidden');
+        nameInput.focus();
+        return;
+      }
+      if (!waDigits) {
+        errEl.textContent = 'Informe um número de WhatsApp válido com DDD (ex: (11) 99999-9999).';
+        errEl.classList.remove('hidden');
+        waInput.focus();
+        return;
+      }
+      if (email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) {
+        errEl.textContent = 'O e-mail informado parece inválido. Corrija ou deixe em branco.';
+        errEl.classList.remove('hidden');
+        emailInput.focus();
+        return;
+      }
+      if (!consent) {
+        errEl.textContent = 'Marque a caixinha de concordância para enviarmos seu resultado.';
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      // Salva nome/WhatsApp localmente para facilitar em futuras calculadoras
+      saveProfilePatch({
+        leadName: name,
+        leadWhatsAppMasked: formatWhatsAppMask(waInput.value),
+        leadEmail: email || ''
+      });
+
+      const firstName = name.split(/\s+/)[0];
+      const selfMsg = [
+        `Olá, ${firstName}! Segue o resumo da sua Avaliação Física — *${cfg.brandName}*:`,
+        '',
+        data.summaryText,
+        '',
+        `🔗 Refazer ou acompanhar evolução: ${siteUrl}/${data.calculatorSlug}`
+      ].join('\n');
+
+      const trainerMsg = [
+        `Olá! Meu nome é *${name}* e fiz minha Avaliação Física no site da *${cfg.brandName}*:`,
+        '',
+        data.summaryText,
+        '',
+        `Gostaria de saber como estruturar meus treinos com base nesse resultado!`
+      ].join('\n');
+
+      const selfWaUrl = `https://wa.me/${waDigits}?text=${encodeURIComponent(selfMsg)}`;
+      const trainerWaUrl = trainerDigits
+        ? `https://wa.me/${trainerDigits}?text=${encodeURIComponent(trainerMsg)}`
+        : '';
+
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Preparando seu resultado...';
+
+      // Envia o lead para o Supabase (não trava a entrega no WhatsApp mesmo se a rede oscilar)
+      await saveLeadToSupabase({
+        name,
+        whatsapp: waDigits,
+        email: email || null,
+        calculator_slug: data.calculatorSlug,
+        primary_metric: String(data.primaryMetric || '').slice(0, 120),
+        result_summary: String(data.summaryText || '').slice(0, 2000),
+        result_payload: data.payload || {},
+        consent_lgpd: true,
+        source_url: String(window.location.href).slice(0, 300),
+        utm_source: urlParams.get('utm_source') || null,
+        utm_medium: urlParams.get('utm_medium') || null,
+        utm_campaign: urlParams.get('utm_campaign') || null
+      });
+
+      submitBtn.disabled = false;
+      submitBtn.textContent = 'Enviar novamente para meu WhatsApp →';
+
+      waDirectLink.setAttribute('href', selfWaUrl);
+      if (waTrainerLink && trainerWaUrl) {
+        waTrainerLink.setAttribute('href', trainerWaUrl);
+      }
+      successEl.classList.remove('hidden');
+
+      const targetUrl = targetMode === 'trainer' && trainerWaUrl ? trainerWaUrl : selfWaUrl;
+      window.open(targetUrl, '_blank', 'noopener,noreferrer');
+    }
+
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      handleLeadSubmit('self');
+    });
+
+    if (trainerBtn) {
+      trainerBtn.addEventListener('click', () => handleLeadSubmit('trainer'));
+    }
+  }
+
+  // =========================================================================
+  // TEMA, MONETIZAÇÃO, NAVEGAÇÃO E FAQ
+  // =========================================================================
   function syncThemeIcon() {
     const icon = document.getElementById('themeIcon');
     if (!icon) return;
@@ -233,13 +698,7 @@
     const hubActive = currentSlug === 'hub';
 
     const items = [
-      {
-        slug: 'hub',
-        href: buildToolUrl('/'),
-        label: 'Todas',
-        icon: '🧭',
-        active: hubActive
-      },
+      { slug: 'hub', href: buildToolUrl('/'), label: 'Todas', icon: '🧭', active: hubActive },
       ...cfg.tools.map(t => ({
         slug: t.slug,
         href: buildToolUrl(t.path),
@@ -350,6 +809,10 @@
     copyText,
     getProfile,
     saveProfilePatch,
+    formatWhatsAppMask,
+    normalizeWhatsAppBR,
+    downloadResultCard,
+    renderLeadCaptureBox,
     initShell
   };
 })();

@@ -275,6 +275,8 @@
         </div>
       </div>
 
+      <div id="leadCaptureBox"></div>
+
       <!-- CTA App -->
       <div id="appCtaCard" class="rounded-2xl bg-gradient-to-br from-slate-900 via-brand-900 to-teal-900 text-white p-6 shadow-md">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -511,6 +513,42 @@
         } else {
           safetyNote.classList.add('hidden');
         }
+
+        const todayBR = new Date().toLocaleDateString('pt-BR');
+        const summaryText = [
+          `🔥 TMB e Planejamento Calórico (${todayBR})`,
+          `• TMB: ${T.formatIntBR(tmb)} kcal (${currentCalc.formulaName})`,
+          `• Gasto Diário (GET): ${T.formatIntBR(tdee)} kcal`,
+          `• Meta (${activeGoal.title}): ${T.formatIntBR(activeGoal.kcal)} kcal/dia`,
+          `• Macros: ${macros.proteinG}g Prot | ${macros.carbsG}g Carb | ${macros.fatG}g Gord`
+        ].join('\n');
+
+        T.renderLeadCaptureBox('leadCaptureBox', {
+          calculatorSlug: 'tmb',
+          primaryMetric: `${T.formatIntBR(activeGoal.kcal)} kcal/dia (${activeGoal.title})`,
+          summaryText,
+          payload: {
+            tmb,
+            tdee,
+            goalKey: activeGoal.key,
+            goalTitle: activeGoal.title,
+            targetKcal: activeGoal.kcal,
+            macros
+          },
+          card: {
+            title: 'TMB e Gasto Calórico',
+            subtitle: `${activeGoal.title} • ${todayBR}`,
+            heroValue: `${T.formatIntBR(activeGoal.kcal)} kcal`,
+            heroBadge: `GET: ${T.formatIntBR(tdee)} kcal/dia`,
+            metrics: [
+              { label: 'TMB (Repouso)', value: `${T.formatIntBR(tmb)} kcal` },
+              { label: 'Proteínas', value: `${macros.proteinG} g/dia` },
+              { label: 'Carboidratos', value: `${macros.carbsG} g/dia` },
+              { label: 'Gorduras', value: `${macros.fatG} g/dia` }
+            ],
+            filename: 'avaliacao-tmb-calorias'
+          }
+        });
       }
 
       goalCardsEl.addEventListener('click', (e) => {

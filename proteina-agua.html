@@ -249,6 +249,8 @@
         </div>
       </div>
 
+      <div id="leadCaptureBox"></div>
+
       <!-- CTA App -->
       <div id="appCtaCard" class="rounded-2xl bg-gradient-to-br from-slate-900 via-brand-900 to-teal-900 text-white p-6 shadow-md">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -461,6 +463,34 @@
         const patch = { weight, lastProteinG: targetProtein, lastWaterMl: waterMl };
         if (!isNaN(bodyFat)) patch.lastBodyFat = bodyFat;
         T.saveProfilePatch(patch);
+
+        const todayBR = new Date().toLocaleDateString('pt-BR');
+        const summaryText = [
+          `💧 Meta de Proteína e Hidratação (${todayBR})`,
+          `• Proteína: ${targetProtein} g/dia (faixa ${minTotal}–${optTotal} g)`,
+          `• Divisão: ~${perMeal} g × ${meals} refeições`,
+          `• Água: ${T.formatBR(waterLiters, 2)} L/dia (${T.formatIntBR(waterMl)} ml ≈ ${T.formatBR(bottles500)} garrafinhas de 500 ml)`
+        ].join('\n');
+
+        T.renderLeadCaptureBox('leadCaptureBox', {
+          calculatorSlug: 'proteina-agua',
+          primaryMetric: `${targetProtein} g proteína | ${T.formatBR(waterLiters, 2)} L água`,
+          summaryText,
+          payload: { weight, ageBand, goal, training, meals, targetProtein, minTotal, optTotal, perMeal, waterMl },
+          card: {
+            title: 'Proteína & Hidratação',
+            subtitle: `Meta Diária Personalizada • ${todayBR}`,
+            heroValue: `${targetProtein} g/dia`,
+            heroBadge: `Água: ${T.formatBR(waterLiters, 2)} L/dia`,
+            metrics: [
+              { label: 'Por Refeição', value: `~${perMeal} g (${meals}×)` },
+              { label: 'Faixa Ideal', value: `${minTotal}–${optTotal} g` },
+              { label: 'Água em ml', value: `${T.formatIntBR(waterMl)} ml` },
+              { label: 'Garrafinhas 500ml', value: `${T.formatBR(bottles500)} un.` }
+            ],
+            filename: 'avaliacao-proteina-agua'
+          }
+        });
 
         copyResultText.textContent = 'Copiar Resultado';
         resultSection.classList.remove('hidden');

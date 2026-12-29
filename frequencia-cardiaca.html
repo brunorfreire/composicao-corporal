@@ -195,6 +195,8 @@
         </div>
       </div>
 
+      <div id="leadCaptureBox"></div>
+
       <!-- CTA App -->
       <div id="appCtaCard" class="rounded-2xl bg-gradient-to-br from-slate-900 via-brand-900 to-teal-900 text-white p-6 shadow-md">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -354,6 +356,33 @@
         const patch = { age: Math.round(age), lastMaxHr: maxHr };
         if (useKarvonen) patch.restingHr = Math.round(restingHr);
         T.saveProfilePatch(patch);
+
+        const todayBR = new Date().toLocaleDateString('pt-BR');
+        const hrSummary = [
+          `❤️ Zonas de Frequência Cardíaca (${todayBR})`,
+          `• FC Máxima (Tanaka): ${maxHr} bpm${useKarvonen ? ` | FC Repouso: ${Math.round(restingHr)} bpm (Karvonen)` : ''}`,
+          ...zones.map(z => `• ${z.id} (${z.name}): ${z.low}–${z.high} bpm`)
+        ].join('\n');
+
+        T.renderLeadCaptureBox('leadCaptureBox', {
+          calculatorSlug: 'frequencia-cardiaca',
+          primaryMetric: `FC Máx ${maxHr} bpm | Z2: ${zones[1].low}–${zones[1].high} bpm`,
+          summaryText: hrSummary,
+          payload: { age: Math.round(age), maxHr, restingHr: useKarvonen ? Math.round(restingHr) : null, method: useKarvonen ? 'karvonen' : 'tanaka', zones: zones.map(z => ({ id: z.id, low: z.low, high: z.high })) },
+          card: {
+            title: 'Zonas de Frequência Cardíaca',
+            subtitle: `${useKarvonen ? 'Método Karvonen' : 'Equação de Tanaka 40+'} • ${todayBR}`,
+            heroValue: `${zones[1].low}–${zones[1].high}`,
+            heroBadge: `Zona 2 Longevidade (bpm) • FC Máx ${maxHr}`,
+            metrics: [
+              { label: 'Z1 Recuperação', value: `${zones[0].low}–${zones[0].high} bpm` },
+              { label: 'Z3 Moderado', value: `${zones[2].low}–${zones[2].high} bpm` },
+              { label: 'Z4 Limiar/HIIT', value: `${zones[3].low}–${zones[3].high} bpm` },
+              { label: 'Z5 Máximo', value: `${zones[4].low}–${zones[4].high} bpm` }
+            ],
+            filename: 'avaliacao-zonas-fc'
+          }
+        });
 
         copyResultText.textContent = 'Copiar Zonas';
         resultSection.classList.remove('hidden');
