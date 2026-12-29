@@ -37,4 +37,9 @@ DirectoryIndex index.html
   Header always set Referrer-Policy "strict-origin-when-cross-origin"
   # Permite embutir com ?modo=app a partir do subdomínio de treinos se desejado
   Header always set Content-Security-Policy "frame-ancestors 'self' https://treinos.melhorformateam.com https://*.melhorformateam.com"
+
+  # Cache curto para scripts compartilhados (garante propagação rápida de atualizações e AdSense)
+  <FilesMatch "^tools-(config|shared)\.js$">
+    Header set Cache-Control "public, max-age=300, must-revalidate"
+  </FilesMatch>
 </IfModule>
