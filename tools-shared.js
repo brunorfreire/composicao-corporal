@@ -1,8 +1,9 @@
 /**
- * Runtime Compartilhado — Avaliação Física & Composição Corporal (Melhor Forma Team)
- * Storage seguro, tema claro/escuro sem flash, modo híbrido (?modo=app),
- * carregamento centralizado do AdSense, captação de leads (WhatsApp + Supabase),
- * geração de Card PNG para salvar/compartilhar, navegação cruzada e perfil compartilhado.
+ * Runtime Compartilhado — Avaliação Física & Composição Corporal
+ * Modos suportados:
+ *  - Padrão público (neutro): AdSense + compartilhamento neutro no WhatsApp + Card PNG (zero conflito com outros profissionais)
+ *  - Modo campanha (?origem=mf ou ?captacao=1): AdSense + captação de leads (WhatsApp + Supabase) + CTA do app
+ *  - Modo app (?modo=app&tema=dark): 100% limpo sem anúncios, sem CTA e sem formulário de lead
  */
 (() => {
   'use strict';
@@ -44,15 +45,31 @@
   const urlParams = new URLSearchParams(window.location.search);
   const isAppMode = urlParams.get('modo') === 'app';
   const urlTheme = urlParams.get('tema');
+  const originParam = (urlParams.get('origem') || '').toLowerCase();
+  const captacaoParam = urlParams.get('captacao') === '1';
 
   function getConfig() {
     return window.MF_TOOLS_CONFIG || { tools: [], adSlots: {}, appUrl: 'https://treinos.melhorformateam.com' };
+  }
+
+  function isFunnelMode() {
+    if (isAppMode) return false;
+    const lc = getConfig().leadCapture || {};
+    if (lc.enabled === false) return false;
+    if (lc.requireFunnelParam === false) return true;
+    return originParam === 'mf' || captacaoParam;
   }
 
   function buildToolUrl(path) {
     const params = new URLSearchParams();
     if (isAppMode) params.set('modo', 'app');
     if (urlTheme === 'dark' || urlTheme === 'light') params.set('tema', urlTheme);
+    if (!isAppMode && originParam) params.set('origem', originParam);
+    if (!isAppMode && captacaoParam) params.set('captacao', '1');
+    ['utm_source', 'utm_medium', 'utm_campaign'].forEach(k => {
+      const v = urlParams.get(k);
+      if (v) params.set(k, v);
+    });
     const qs = params.toString();
     return qs ? `${path}?${qs}` : path;
   }
@@ -179,7 +196,6 @@
     const ctx = canvas.getContext('2d');
     if (!ctx) return false;
 
-    // Fundo escuro sofisticado
     const bgGrad = ctx.createLinearGradient(0, 0, W, H);
     bgGrad.addColorStop(0, '#020617');
     bgGrad.addColorStop(0.55, '#0f172a');
@@ -187,14 +203,12 @@
     ctx.fillStyle = bgGrad;
     ctx.fillRect(0, 0, W, H);
 
-    // Glow decorativo superior
     const rad = ctx.createRadialGradient(W / 2, 260, 40, W / 2, 260, 520);
     rad.addColorStop(0, 'rgba(6, 182, 212, 0.24)');
     rad.addColorStop(1, 'rgba(6, 182, 212, 0)');
     ctx.fillStyle = rad;
     ctx.fillRect(0, 0, W, 800);
 
-    // Card central
     drawRoundedRect(ctx, 72, 96, W - 144, H - 192, 42);
     ctx.fillStyle = 'rgba(15, 23, 42, 0.86)';
     ctx.fill();
@@ -202,16 +216,19 @@
     ctx.strokeStyle = 'rgba(6, 182, 212, 0.35)';
     ctx.stroke();
 
-    // Badge topo
+    // Badge neutro no modo público; com marca no modo campanha/app
+    const topLabel = isFunnelMode() || isAppMode
+      ? 'MELHOR FORMA TEAM • AVALIAÇÃO FÍSICA'
+      : 'AVALIAÇÃO FÍSICA • COMPOSIÇÃO CORPORAL';
+
     ctx.textAlign = 'center';
-    drawRoundedRect(ctx, W / 2 - 260, 152, 520, 54, 27);
+    drawRoundedRect(ctx, W / 2 - 290, 152, 580, 54, 27);
     ctx.fillStyle = 'rgba(6, 182, 212, 0.16)';
     ctx.fill();
     ctx.fillStyle = '#67e8f9';
-    ctx.font = '700 24px system-ui, -apple-system, Segoe UI, sans-serif';
-    ctx.fillText('MELHOR FORMA TEAM • AVALIAÇÃO FÍSICA', W / 2, 187);
+    ctx.font = '700 23px system-ui, -apple-system, Segoe UI, sans-serif';
+    ctx.fillText(topLabel, W / 2, 187);
 
-    // Título da calculadora + data
     ctx.fillStyle = '#f8fafc';
     ctx.font = '800 44px system-ui, -apple-system, Segoe UI, sans-serif';
     ctx.fillText(String(card.title || 'Resultado'), W / 2, 286);
@@ -220,14 +237,13 @@
     ctx.font = '500 26px system-ui, -apple-system, Segoe UI, sans-serif';
     ctx.fillText(String(card.subtitle || new Date().toLocaleDateString('pt-BR')), W / 2, 332);
 
-    // Métrica principal
     ctx.fillStyle = '#22d3ee';
-    ctx.font = '900 128px system-ui, -apple-system, Segoe UI, sans-serif';
+    ctx.font = '900 120px system-ui, -apple-system, Segoe UI, sans-serif';
     ctx.fillText(String(card.heroValue || '--'), W / 2, 505);
 
     if (card.heroBadge) {
       const badgeText = String(card.heroBadge).toUpperCase();
-      const bw = Math.min(680, Math.max(280, badgeText.length * 22 + 90));
+      const bw = Math.min(760, Math.max(300, badgeText.length * 20 + 90));
       drawRoundedRect(ctx, W / 2 - bw / 2, 545, bw, 64, 32);
       ctx.fillStyle = 'rgba(16, 185, 129, 0.18)';
       ctx.fill();
@@ -235,11 +251,10 @@
       ctx.strokeStyle = 'rgba(52, 211, 153, 0.45)';
       ctx.stroke();
       ctx.fillStyle = '#6ee7b7';
-      ctx.font = '800 28px system-ui, -apple-system, Segoe UI, sans-serif';
+      ctx.font = '800 26px system-ui, -apple-system, Segoe UI, sans-serif';
       ctx.fillText(badgeText, W / 2, 587);
     }
 
-    // Métricas secundárias (até 4 cards)
     const items = Array.isArray(card.metrics) ? card.metrics.slice(0, 4) : [];
     if (items.length) {
       const cols = items.length === 1 ? 1 : 2;
@@ -267,12 +282,11 @@
         ctx.fillText(String(m.label || '').toUpperCase(), x + boxW / 2, y + 52);
 
         ctx.fillStyle = '#ffffff';
-        ctx.font = '800 38px system-ui, -apple-system, Segoe UI, sans-serif';
+        ctx.font = '800 36px system-ui, -apple-system, Segoe UI, sans-serif';
         ctx.fillText(String(m.value || '--'), x + boxW / 2, y + 106);
       });
     }
 
-    // Linha divisória + Rodapé
     ctx.strokeStyle = 'rgba(148, 163, 184, 0.22)';
     ctx.lineWidth = 2;
     ctx.beginPath();
@@ -282,15 +296,15 @@
 
     ctx.fillStyle = '#cbd5e1';
     ctx.font = '600 26px system-ui, -apple-system, Segoe UI, sans-serif';
-    ctx.fillText('Acompanhe sua evolução física a cada 2–4 semanas', W / 2, H - 195);
+    ctx.fillText('Acompanhe sua evolução física com segurança', W / 2, H - 195);
 
     ctx.fillStyle = '#38bdf8';
-    ctx.font = '700 28px system-ui, -apple-system, Segoe UI, sans-serif';
+    ctx.font = '700 27px system-ui, -apple-system, Segoe UI, sans-serif';
     ctx.fillText('composicaocorporal.melhorformateam.com', W / 2, H - 145);
 
     try {
       const link = document.createElement('a');
-      link.download = `${card.filename || 'avaliacao-fisica-melhor-forma'}.png`;
+      link.download = `${card.filename || 'avaliacao-fisica'}.png`;
       link.href = canvas.toDataURL('image/png');
       document.body.appendChild(link);
       link.click();
@@ -302,7 +316,7 @@
   }
 
   // =========================================================================
-  // CAPTAÇÃO DE LEAD (WhatsApp + Supabase) + CARD PNG + DICA DE PRINT
+  // COMPARTILHAMENTO NEUTRO (Público / B2B) vs CAPTAÇÃO DE LEAD (?origem=mf) vs APP (?modo=app)
   // =========================================================================
   async function saveLeadToSupabase(lead) {
     const cfg = getConfig().leadCapture;
@@ -326,22 +340,33 @@
     }
   }
 
+  function bindCardDownload(container, card) {
+    const dlBtn = container.querySelector('[data-download-card]');
+    if (!dlBtn || !card) return;
+    dlBtn.addEventListener('click', () => {
+      if (downloadResultCard(card)) {
+        const orig = dlBtn.innerHTML;
+        dlBtn.innerHTML = '<span>✓</span><span>Card baixado!</span>';
+        setTimeout(() => { dlBtn.innerHTML = orig; }, 2500);
+      }
+    });
+  }
+
   function renderLeadCaptureBox(containerId, data) {
     const container = document.getElementById(containerId);
     if (!container) return;
 
     const cfg = getConfig();
     const lc = cfg.leadCapture || {};
-    const profile = getProfile();
     const siteUrl = cfg.siteUrl || window.location.origin;
 
-    // Dentro do ?modo=app (alunos já logados): não pede cadastro/WhatsApp; exibe apenas Card PNG + dica de print
-    if (isAppMode || lc.enabled === false) {
+    // 1. MODO APP (?modo=app): limpo, sem formulário e sem WhatsApp externo; só Card PNG + print
+    if (isAppMode) {
       container.innerHTML = `
         <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-800/40 p-4 flex flex-col sm:flex-row items-center justify-between gap-3">
           <div class="text-center sm:text-left">
             <p class="text-sm font-bold text-slate-900 dark:text-white">Guarde este resultado</p>
-            <p class="text-xs text-slate-500 dark:text-slate-400">Baixe o card visual em imagem ou faça um print desta tela para comparar sua evolução.</p>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Baixe o card visual em imagem ou faça um print desta tela para acompanhar sua evolução.</p>
           </div>
           <button type="button" data-download-card
             class="shrink-0 inline-flex items-center gap-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-bold text-xs sm:text-sm px-4 py-2.5 transition">
@@ -350,18 +375,56 @@
           </button>
         </div>
       `;
-      const dlBtn = container.querySelector('[data-download-card]');
-      if (dlBtn && data.card) {
-        dlBtn.addEventListener('click', () => {
-          if (downloadResultCard(data.card)) {
-            dlBtn.innerHTML = '<span>✓</span><span>Card baixado!</span>';
-            setTimeout(() => { dlBtn.innerHTML = '<span aria-hidden="true">🖼️</span><span>Baixar Card (PNG)</span>'; }, 2500);
-          }
-        });
-      }
+      bindCardDownload(container, data.card);
       return;
     }
 
+    // 2. MODO PÚBLICO NEUTRO (padrão AdSense / compartilhável por outros profissionais sem conflito!)
+    if (!isFunnelMode()) {
+      const neutralMsg = [
+        '📊 Resumo da minha Avaliação Física:',
+        '',
+        data.summaryText,
+        '',
+        `🔗 Calculadora gratuita: ${siteUrl}/${data.calculatorSlug}`
+      ].join('\n');
+      const neutralWaUrl = `https://wa.me/?text=${encodeURIComponent(neutralMsg)}`;
+
+      container.innerHTML = `
+        <div class="rounded-2xl border border-emerald-500/30 bg-gradient-to-br from-emerald-50/60 via-white to-slate-50 dark:from-emerald-950/25 dark:via-slate-900 dark:to-slate-900 p-5 shadow-sm space-y-3.5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h3 class="text-sm sm:text-base font-extrabold text-slate-900 dark:text-white">
+                Guarde ou compartilhe seu resultado
+              </h3>
+              <p class="text-xs text-slate-600 dark:text-slate-400 mt-0.5">
+                Envie para o seu próprio WhatsApp, para o seu personal/nutricionista, baixe o card pronto ou faça um print desta tela.
+              </p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2 shrink-0">
+              <a href="${escapeHtml(neutralWaUrl)}" target="_blank" rel="noopener noreferrer" data-neutral-wa-share
+                class="inline-flex items-center justify-center gap-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs sm:text-sm px-4 py-2.5 shadow-sm transition">
+                <span aria-hidden="true">📲</span>
+                <span>Enviar no WhatsApp</span>
+              </a>
+              <button type="button" data-download-card
+                class="inline-flex items-center justify-center gap-1.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 text-xs sm:text-sm font-bold px-3.5 py-2.5 transition">
+                <span aria-hidden="true">🖼️</span>
+                <span>Baixar Card (PNG)</span>
+              </button>
+            </div>
+          </div>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400 border-t border-slate-200/70 dark:border-slate-800 pt-2.5">
+            💡 <strong>Dica:</strong> nenhum dado pessoal é enviado para servidores — você escolhe livremente na sua agenda do WhatsApp para quem enviar (você mesmo ou seu profissional).
+          </p>
+        </div>
+      `;
+      bindCardDownload(container, data.card);
+      return;
+    }
+
+    // 3. MODO CAMPANHA / FUNIL PRÓPRIO (?origem=mf): captação de leads no Supabase + WhatsApp
+    const profile = getProfile();
     const trainerDigits = normalizeWhatsAppBR(lc.trainerWhatsApp || '');
 
     container.innerHTML = `
@@ -435,7 +498,6 @@
           </div>
         </form>
 
-        <!-- Confirmação pós-envio -->
         <div data-lead-success class="hidden rounded-xl bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-300 dark:border-emerald-700/60 p-4 space-y-2.5">
           <p class="text-sm font-bold text-emerald-800 dark:text-emerald-200">✓ Tudo certo! Seu resumo está pronto no WhatsApp.</p>
           <p class="text-xs text-slate-600 dark:text-slate-300">Se o WhatsApp não abriu automaticamente, toque no botão abaixo:</p>
@@ -453,7 +515,6 @@
           </div>
         </div>
 
-        <!-- Alternativa rápida sem cadastro: Baixar Card PNG ou Print -->
         <div class="pt-3 border-t border-slate-200/80 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
           <p class="text-xs text-slate-500 dark:text-slate-400">
             💡 Prefere não informar contato? <strong>Faça um print desta tela</strong> ou baixe o card pronto:
@@ -478,21 +539,12 @@
     const successEl = container.querySelector('[data-lead-success]');
     const waDirectLink = container.querySelector('[data-wa-direct-link]');
     const waTrainerLink = container.querySelector('[data-wa-trainer-link]');
-    const dlBtn = container.querySelector('[data-download-card]');
 
-    // Máscara de WhatsApp em tempo real
     waInput.addEventListener('input', () => {
       waInput.value = formatWhatsAppMask(waInput.value);
     });
 
-    if (dlBtn && data.card) {
-      dlBtn.addEventListener('click', () => {
-        if (downloadResultCard(data.card)) {
-          dlBtn.innerHTML = '<span>✓</span><span>Card baixado!</span>';
-          setTimeout(() => { dlBtn.innerHTML = '<span aria-hidden="true">🖼️</span><span>Baixar Card (PNG)</span>'; }, 2500);
-        }
-      });
-    }
+    bindCardDownload(container, data.card);
 
     async function handleLeadSubmit(targetMode) {
       errEl.classList.add('hidden');
@@ -527,7 +579,6 @@
         return;
       }
 
-      // Salva nome/WhatsApp localmente para facilitar em futuras calculadoras
       saveProfilePatch({
         leadName: name,
         leadWhatsAppMasked: formatWhatsAppMask(waInput.value),
@@ -548,7 +599,7 @@
         '',
         data.summaryText,
         '',
-        `Gostaria de saber como estruturar meus treinos com base nesse resultado!`
+        'Gostaria de saber como estruturar meus treinos com base nesse resultado!'
       ].join('\n');
 
       const selfWaUrl = `https://wa.me/${waDigits}?text=${encodeURIComponent(selfMsg)}`;
@@ -559,7 +610,6 @@
       submitBtn.disabled = true;
       submitBtn.textContent = 'Preparando seu resultado...';
 
-      // Envia o lead para o Supabase (não trava a entrega no WhatsApp mesmo se a rede oscilar)
       await saveLeadToSupabase({
         name,
         whatsapp: waDigits,
@@ -628,26 +678,32 @@
     const adSlotsEls = document.querySelectorAll('.ad-slot');
     const toggleAdsBtn = document.getElementById('toggleAdsBtn');
     const appCtaEl = document.getElementById('appCtaCard');
+    const funnelActive = isFunnelMode();
+
+    // CTA do app: exibido SOMENTE no modo campanha (?origem=mf).
+    // No acesso público neutro (outros profissionais + AdSense) e no ?modo=app, é removido.
+    if (appCtaEl) {
+      if (!funnelActive) {
+        appCtaEl.remove();
+      } else {
+        const badgeEl = appCtaEl.querySelector('[data-cta-badge]');
+        const titleEl = appCtaEl.querySelector('[data-cta-title]');
+        const descEl = appCtaEl.querySelector('[data-cta-desc]');
+        const linkEl = appCtaEl.querySelector('[data-cta-link]');
+        if (badgeEl && cfg.ctaBadge) badgeEl.textContent = cfg.ctaBadge;
+        if (titleEl && cfg.ctaTitle) titleEl.textContent = cfg.ctaTitle;
+        if (descEl && cfg.ctaDescription) descEl.textContent = cfg.ctaDescription;
+        if (linkEl) {
+          if (cfg.appUrl) linkEl.setAttribute('href', cfg.appUrl);
+          if (cfg.ctaButtonText) linkEl.textContent = cfg.ctaButtonText;
+        }
+      }
+    }
 
     if (isAppMode) {
       adSlotsEls.forEach(el => el.remove());
       if (toggleAdsBtn) toggleAdsBtn.remove();
-      if (appCtaEl) appCtaEl.remove();
       return;
-    }
-
-    if (appCtaEl) {
-      const badgeEl = appCtaEl.querySelector('[data-cta-badge]');
-      const titleEl = appCtaEl.querySelector('[data-cta-title]');
-      const descEl = appCtaEl.querySelector('[data-cta-desc]');
-      const linkEl = appCtaEl.querySelector('[data-cta-link]');
-      if (badgeEl && cfg.ctaBadge) badgeEl.textContent = cfg.ctaBadge;
-      if (titleEl && cfg.ctaTitle) titleEl.textContent = cfg.ctaTitle;
-      if (descEl && cfg.ctaDescription) descEl.textContent = cfg.ctaDescription;
-      if (linkEl) {
-        if (cfg.appUrl) linkEl.setAttribute('href', cfg.appUrl);
-        if (cfg.ctaButtonText) linkEl.textContent = cfg.ctaButtonText;
-      }
     }
 
     const clientId = String(cfg.adsenseClientId || '').trim();
@@ -735,13 +791,16 @@
     const cfg = getConfig();
     const others = cfg.tools.filter(t => t.slug !== currentSlug);
     if (!others.length) return;
+    const subtitle = isFunnelMode() || isAppMode
+      ? `Complete sua avaliação física com as ferramentas da ${cfg.brandName}.`
+      : 'Complete sua avaliação física com nossas calculadoras gratuitas.';
 
     container.innerHTML = `
       <div class="bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-800 p-5 sm:p-6">
         <div class="flex items-center justify-between gap-2 mb-4">
           <div>
             <h3 class="text-base sm:text-lg font-bold">Outras Calculadoras Gratuitas</h3>
-            <p class="text-xs text-slate-500 dark:text-slate-400">Complete sua avaliação física com as ferramentas da ${escapeHtml(cfg.brandName)}.</p>
+            <p class="text-xs text-slate-500 dark:text-slate-400">${escapeHtml(subtitle)}</p>
           </div>
           <a href="${escapeHtml(buildToolUrl('/'))}" class="text-xs font-semibold text-brand-600 dark:text-brand-400 hover:underline shrink-0">
             Ver todas →
@@ -797,6 +856,7 @@
   window.MFTools = {
     safeStorage,
     isAppMode,
+    isFunnelMode,
     getConfig,
     buildToolUrl,
     parseNum,

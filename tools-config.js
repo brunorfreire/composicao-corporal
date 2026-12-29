@@ -2,15 +2,20 @@
  * Configuração Centralizada — Avaliação Física & Composição Corporal
  * Domínio oficial: https://composicaocorporal.melhorformateam.com
  *
- * Edite este único arquivo para ativar o Google AdSense, atualizar links de CTA,
- * definir o WhatsApp do treinador ou ajustar a captação de leads em todas as calculadoras.
+ * MODOS DE OPERAÇÃO (1 único repositório, 3 usos):
+ * 1. Acesso público padrão (sem parâmetros): 100% NEUTRO + AdSense (ideal para outros
+ *    profissionais divulgarem sem medo de perder alunos; gera tráfego orgânico e receita AdSense).
+ * 2. Suas campanhas (?origem=mf ou ?captacao=1): ativa captação de leads (WhatsApp + Supabase)
+ *    e card de CTA para o aplicativo treinos.melhorformateam.com.
+ * 3. Dentro do app (?modo=app&tema=dark): modo limpo sem anúncios, sem CTA e sem formulário de lead.
  */
 window.MF_TOOLS_CONFIG = {
   brandName: 'Melhor Forma Team',
+  neutralBrandName: 'Avaliação Física',
   siteTitle: 'Avaliação Física & Composição Corporal',
   siteUrl: 'https://composicaocorporal.melhorformateam.com',
 
-  // Link de destino do card de CTA (oculto automaticamente no ?modo=app)
+  // Exibido SOMENTE no modo campanha (?origem=mf) — oculto no modo neutro público e no ?modo=app
   appUrl: 'https://treinos.melhorformateam.com',
   ctaBadge: 'Melhor Forma Play 40+',
   ctaTitle: 'Quer transformar esses números com um treino sob medida?',
@@ -19,24 +24,24 @@ window.MF_TOOLS_CONFIG = {
   ctaButtonText: 'Acessar App de Treinos →',
 
   // =========================================================================
-  // CAPTAÇÃO DE LEADS (WhatsApp + Supabase) — Oculto automaticamente no ?modo=app
-  // Os leads são salvos com segurança (RLS INSERT-only público; leitura apenas Admin/Treinador).
+  // CAPTAÇÃO DE LEADS (WhatsApp + Supabase)
+  // Ativada SOMENTE com ?origem=mf (ou ?captacao=1) para preservar neutralidade no tráfego B2B/AdSense.
+  // Para ativar sempre no acesso público no futuro, mude requireFunnelParam para false.
   // =========================================================================
   leadCapture: {
     enabled: true,
+    requireFunnelParam: true,
     supabaseUrl: 'https://fjzikpukrwarjjfwsgek.supabase.co',
     supabasePublishableKey: 'sb_publishable_cPwLOVdQ6Lb0vGl4LW8KJQ_8vZuoK3z',
     table: 'calculator_leads',
-    // Opcional: preencha com seu WhatsApp (DDI + DDD + Número, ex: '5511999999999')
-    // para exibir também o botão "Enviar para o Treinador analisar no WhatsApp"
+    // Opcional (usado apenas no ?origem=mf): seu WhatsApp (DDI+DDD+Número, ex: '5511999999999')
     trainerWhatsApp: '',
     trainerName: 'Treinador Melhor Forma Team'
   },
 
   // =========================================================================
-  // GOOGLE ADSENSE (Carregado SOMENTE fora do ?modo=app)
-  // Quando sua conta AdSense for aprovada para melhorformateam.com, preencha abaixo.
-  // Enquanto adsenseClientId estiver vazio, o botão "Preview Anúncios" fica ativo.
+  // GOOGLE ADSENSE (Carregado no acesso público neutro e em campanhas; bloqueado no ?modo=app)
+  // Quando sua conta AdSense for aprovada, preencha abaixo.
   // =========================================================================
   adsenseClientId: '', // Ex: 'ca-pub-1234567890123456'
   adSlots: {
@@ -87,17 +92,17 @@ window.MF_TOOLS_CONFIG = {
         'Calcule sua meta ideal de proteínas por dia e por refeição (com foco na preservação muscular) e sua ingestão diária de água.'
     },
     {
-      slug: '1rm',
-      path: '/1rm',
-      shortTitle: '1RM & Cargas',
-      title: 'Calculadora de 1RM e Cargas',
+      slug: 'carga-segura',
+      path: '/carga-segura',
+      shortTitle: 'Carga 10RM',
+      title: 'Carga Segura de Treino (10RM + RIR)',
       category: 'treino',
-      categoryLabel: 'Treino & Força',
+      categoryLabel: 'Treino & Força Segura',
       icon: '🏋️',
       accent: 'from-indigo-500 to-blue-600',
-      formula: 'Epley • Brzycki • Lombardi',
+      formula: 'Protocolo Submáximo 10RM + RIR (ACSM/NSCA)',
       description:
-        'Estime sua carga máxima (1RM) sem precisar testar até a falha e receba a tabela completa de zonas de carga para força e hipertrofia.'
+        'Descubra suas cargas ideais de treino com baixo risco de lesão — sem testar 1RM e sem precisar ir até a falha muscular.'
     },
     {
       slug: 'frequencia-cardiaca',

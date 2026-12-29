@@ -22,8 +22,9 @@ DirectoryIndex index.html
   RewriteCond %{REQUEST_FILENAME} !-d
   RewriteRule ^([a-z0-9-]+)/$ /$1 [R=301,L,QSA]
 
-  # Alias legado opcional
+  # Aliases legados (redirecionamento 301 preservando query params)
   RewriteRule ^calculadora-gordura/?$ /gordura-corporal [R=301,L,QSA]
+  RewriteRule ^1rm(?:\.html)?/?$ /carga-segura [R=301,L,QSA]
 
   # Serve arquivos HTML sem extensão (/tmb -> tmb.html)
   RewriteCond %{REQUEST_FILENAME} !-f

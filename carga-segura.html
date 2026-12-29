@@ -1,0 +1,675 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Calculadora de Carga Segura de Treino (Protocolo 10RM + RIR) | Sem Risco de 1RM</title>
+  <meta name="description" content="Descubra sua carga ideal de treino com baixo risco de lesão pelo protocolo submáximo de 10RM + Repetições na Reserva (RIR/RPE), alinhado às diretrizes ACSM e NSCA." />
+
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Calculadora de Carga Segura de Treino (10RM + RIR)" />
+  <meta property="og:description" content="Estime sua carga base de 10RM e suas zonas seguras de treino sem precisar testar 1RM e sem ir até a falha muscular." />
+  <meta property="og:locale" content="pt_BR" />
+  <link rel="canonical" href="https://composicaocorporal.melhorformateam.com/carga-segura" />
+  <meta property="og:url" content="https://composicaocorporal.melhorformateam.com/carga-segura" />
+  <link rel="icon" type="image/svg+xml" href="/icon.svg" />
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "Por que usar o protocolo de 10RM + RIR em vez do teste de 1RM?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Segundo diretrizes da ACSM e da NSCA, testes de 1RM geram alto estresse articular, tendíneo e picos agudos de pressão arterial. O protocolo submáximo de 8RM a 10RM combinado com Repetições na Reserva (RIR) possui altíssima confiabilidade (ICC > 0,90) com risco mínimo de lesão."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "O que significa RIR (Repetições na Reserva)?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "RIR (Repetitions in Reserve), validado por Zourdos e Helms (2016), indica quantas repetições bem executadas você ainda conseguiria fazer ao terminar uma série. Por exemplo, RIR 2 (RPE 8) significa encerrar a série sentindo que ainda sobrariam 2 repetições com técnica limpa."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Preciso ir até a falha muscular para descobrir minha carga de treino?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Não. Basta realizar uma série controlada de 8 a 12 repetições parando 1 a 3 repetições antes da falha (RIR 1 a 3) e informar esse esforço na calculadora."
+        }
+      }
+    ]
+  }
+  </script>
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            brand: { 50: '#ecfeff', 100: '#cffafe', 500: '#06b6d4', 600: '#0891b2', 700: '#0e7490', 900: '#164e63' }
+          }
+        }
+      }
+    };
+  </script>
+  <script>
+    (function () {
+      try {
+        var p = new URLSearchParams(window.location.search);
+        var t = p.get('tema');
+        var s = localStorage.getItem('bf_calc_theme');
+        var d = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+        if (t === 'dark' || (t !== 'light' && (s ? s === 'dark' : d))) document.documentElement.classList.add('dark');
+      } catch (e) {}
+    })();
+  </script>
+
+  <style>
+    .collapsible { display: grid; grid-template-rows: 0fr; opacity: 0; transition: grid-template-rows 0.3s ease, opacity 0.25s ease; }
+    .collapsible > .collapsible-inner { overflow: hidden; }
+    .collapsible.is-open { grid-template-rows: 1fr; opacity: 1; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 min-h-screen font-sans antialiased transition-colors duration-200">
+
+  <header class="sticky top-0 z-30 backdrop-blur-md bg-white/90 dark:bg-slate-900/90 border-b border-slate-200 dark:border-slate-800">
+    <div class="max-w-3xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-500 to-blue-600 flex items-center justify-center text-white font-bold shadow-sm select-none" aria-hidden="true">
+          🏋️
+        </div>
+        <div>
+          <h1 class="text-sm sm:text-base font-bold leading-tight tracking-tight">Carga Segura de Treino</h1>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400">Protocolo Submáximo 10RM + RIR</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button id="toggleAdsBtn" type="button" aria-pressed="false"
+          class="text-xs font-medium px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition flex items-center gap-1.5">
+          <span class="w-2 h-2 rounded-full bg-amber-400"></span>
+          <span class="hidden sm:inline">Preview Anúncios</span>
+          <span class="sm:hidden">Anúncios</span>
+        </button>
+
+        <button id="themeToggleBtn" type="button" aria-label="Alternar tema claro ou escuro"
+          class="p-2 rounded-lg border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+          <span id="themeIcon" aria-hidden="true">🌙</span>
+        </button>
+      </div>
+    </div>
+    <nav id="toolsSubNav" aria-label="Navegação entre calculadoras" class="border-t border-slate-100 dark:border-slate-800/80"></nav>
+  </header>
+
+  <main class="max-w-3xl mx-auto px-4 py-6 space-y-6">
+
+    <!-- AdSense Topo -->
+    <section class="ad-slot hidden rounded-xl border-2 border-dashed border-amber-400/70 bg-amber-50/70 dark:bg-amber-950/20 p-4 text-center" data-ad-slot="top">
+      <p class="text-xs font-semibold uppercase tracking-wider text-amber-700 dark:text-amber-300">Espaço Google AdSense — Banner Superior (728x90 / Responsivo)</p>
+      <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">Gerenciado centralmente em <code>tools-config.js</code>.</p>
+    </section>
+
+    <!-- Formulário -->
+    <section class="bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-800 p-5 sm:p-6">
+      <div class="mb-5">
+        <span class="inline-flex items-center gap-1 text-[11px] font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-300 bg-emerald-100 dark:bg-emerald-900/40 px-2.5 py-0.5 rounded-full">
+          🛡️ Baixo Risco Articular • ACSM / NSCA
+        </span>
+        <h2 class="text-xl sm:text-2xl font-extrabold tracking-tight text-slate-900 dark:text-white mt-2">
+          Calcule sua Carga Ideal de Treino (Protocolo 10RM + RIR)
+        </h2>
+        <p class="text-sm text-slate-600 dark:text-slate-400 mt-1.5">
+          Sem testar 1RM e sem precisar ir até a falha! Informe uma série controlada (de preferência entre <strong>8 e 12 repetições</strong>) e quantas repetições ainda sobraram com boa técnica.
+        </p>
+      </div>
+
+      <form id="loadForm" class="space-y-4" novalidate>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div>
+            <label for="exercise" class="block text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400 mb-1.5">
+              Exercício <span class="font-normal normal-case text-slate-400">(opcional)</span>
+            </label>
+            <input id="exercise" type="text" placeholder="Ex: Leg Press ou Supino Máquina" maxlength="50"
+              class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-2.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-brand-500" />
+          </div>
+
+          <div>
+            <label for="load" class="block text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400 mb-1.5">Carga Utilizada (kg)</label>
+            <div class="relative">
+              <input id="load" type="text" inputmode="decimal" autocomplete="off" placeholder="Ex: 40" required
+                class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-2.5 pr-10 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-brand-500" />
+              <span class="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-slate-400 font-semibold pointer-events-none">kg</span>
+            </div>
+          </div>
+
+          <div>
+            <label for="reps" class="block text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400 mb-1.5">Repetições Feitas (6 a 15)</label>
+            <div class="relative">
+              <input id="reps" type="text" inputmode="numeric" autocomplete="off" placeholder="Ex: 10" required
+                class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-2.5 pr-12 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-brand-500" />
+              <span class="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-slate-400 font-semibold pointer-events-none">reps</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label for="rir" class="block text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400 mb-1.5">
+              Esforço ao Final da Série (RIR / RPE)
+            </label>
+            <select id="rir" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-2.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-brand-500">
+              <option value="0">RIR 0 (RPE 10) — Limite técnico (0 reps extras)</option>
+              <option value="1">RIR 1 (RPE 9) — Conseguiria mais 1 repetição limpa</option>
+              <option value="2" selected>RIR 2 (RPE 8) — Sobraram 2 reps (Recomendado)</option>
+              <option value="3">RIR 3 (RPE 7) — Sobraram 3 reps (Ritmo firme)</option>
+              <option value="4">RIR 4 (RPE 6) — Série moderada (4 reps na reserva)</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="step" class="block text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400 mb-1.5">Arredondamento de Anilhas / Blocos</label>
+            <select id="step" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-2.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-brand-500">
+              <option value="0.5">Preciso (0,5 kg)</option>
+              <option value="1" selected>Padrão academia (1 kg)</option>
+              <option value="2">Anilhas / halteres pares (2 kg)</option>
+              <option value="5">Placas de máquina (5 kg)</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="errorBox" role="alert" aria-live="assertive"
+          class="hidden rounded-xl bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-800 px-4 py-3 text-sm text-red-700 dark:text-red-300"></div>
+
+        <div class="flex flex-col sm:flex-row gap-3 pt-2">
+          <button type="submit"
+            class="flex-1 rounded-xl bg-gradient-to-r from-indigo-600 to-blue-600 hover:from-indigo-700 hover:to-blue-700 text-white font-bold py-3 px-6 shadow-sm transition active:scale-[0.99]">
+            Calcular Cargas Seguras (10RM)
+          </button>
+          <button type="button" id="resetBtn"
+            class="rounded-xl border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 px-5 py-3 text-sm font-semibold transition">
+            Limpar
+          </button>
+        </div>
+      </form>
+    </section>
+
+    <!-- Resultados -->
+    <section id="resultSection" aria-live="polite" class="hidden space-y-5">
+      <div class="bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-800 p-5 sm:p-6 space-y-5">
+        <!-- Cards Hero: 10RM Base + Carga Recomendada Hipertrofia 40+ -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-center">
+          <div class="rounded-2xl bg-indigo-50/70 dark:bg-indigo-950/30 border border-indigo-200 dark:border-indigo-800/60 p-5">
+            <span id="rmSubtitle" class="text-xs font-semibold uppercase tracking-wider text-indigo-700 dark:text-indigo-300">Carga Base de 10RM Estimada</span>
+            <p id="tenRmVal" class="text-4xl sm:text-5xl font-black text-indigo-600 dark:text-indigo-400 mt-1 tabular-nums">-- kg</p>
+            <p id="baseNote" class="text-[11px] text-slate-600 dark:text-slate-400 mt-1.5"></p>
+          </div>
+
+          <div class="rounded-2xl bg-emerald-50/70 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800/60 p-5">
+            <span class="text-xs font-semibold uppercase tracking-wider text-emerald-700 dark:text-emerald-300">Zona Ouro — Hipertrofia Segura (10–12 reps)</span>
+            <p id="sweetSpotVal" class="text-3xl sm:text-4xl font-black text-emerald-600 dark:text-emerald-400 mt-1 tabular-nums">-- kg</p>
+            <p class="text-[11px] font-semibold text-slate-600 dark:text-slate-300 mt-1.5">Parando com 2 reps na reserva (RIR 2 / RPE 8)</p>
+          </div>
+        </div>
+
+        <div id="precisionWarn" class="hidden rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/60 px-4 py-2.5 text-xs text-amber-800 dark:text-amber-300"></div>
+
+        <!-- Ações -->
+        <div class="flex flex-wrap items-center justify-center gap-2.5">
+          <button id="saveHistoryBtn" type="button"
+            class="inline-flex items-center gap-2 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 font-semibold text-sm px-4 py-2.5 hover:opacity-90 disabled:opacity-60 disabled:cursor-not-allowed transition">
+            <span aria-hidden="true">💾</span>
+            <span id="saveHistoryText">Salvar Referência de 10RM</span>
+          </button>
+
+          <button id="copyResultBtn" type="button"
+            class="inline-flex items-center gap-2 rounded-xl border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 font-semibold text-sm px-4 py-2.5 transition">
+            <span aria-hidden="true">📋</span>
+            <span id="copyResultText">Copiar Tabela</span>
+          </button>
+        </div>
+
+        <!-- Tabela de Cargas Seguras (com margem de segurança RIR 2) -->
+        <div class="overflow-hidden rounded-xl border border-slate-200 dark:border-slate-800">
+          <div class="bg-indigo-950 text-white px-4 py-3 text-center">
+            <h3 class="text-sm font-bold">Cargas Seguras Recomendadas por Objetivo (RIR 2 • Sem Falha)</h3>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-sm text-left">
+              <thead>
+                <tr class="bg-slate-100 dark:bg-slate-800/80 text-slate-600 dark:text-slate-300">
+                  <th class="py-2.5 px-3 sm:px-4 font-semibold">Objetivo</th>
+                  <th class="py-2.5 px-3 sm:px-4 font-semibold">Reps / Série</th>
+                  <th class="py-2.5 px-3 sm:px-4 font-semibold text-right">Carga Sugerida</th>
+                </tr>
+              </thead>
+              <tbody id="zonesTableBody" class="divide-y divide-slate-200 dark:divide-slate-800"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Aquecimento Seguro Progressivo (ACSM / NSCA) -->
+        <div class="rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-800 p-4 space-y-2">
+          <h4 class="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-200">
+            🛡️ Aquecimento Progressivo Sugerido (antes das séries principais)
+          </h4>
+          <div id="warmupSteps" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs"></div>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400 pt-1">
+            Respire de forma contínua durante o movimento (evite prender o ar) e mantenha controle total da fase excêntrica. Não é necessário testar 1RM máximo para progredir força.
+          </p>
+        </div>
+      </div>
+
+      <div id="leadCaptureBox"></div>
+
+      <!-- CTA App (exibido somente no modo campanha ?origem=mf) -->
+      <div id="appCtaCard" class="rounded-2xl bg-gradient-to-br from-slate-900 via-brand-900 to-teal-900 text-white p-6 shadow-md">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <span data-cta-badge class="inline-block text-[11px] font-bold uppercase tracking-wider bg-white/15 px-2.5 py-1 rounded-full mb-2">Melhor Forma Play 40+</span>
+            <h3 data-cta-title class="text-lg sm:text-xl font-extrabold leading-snug">Progrida suas cargas com segurança articular</h3>
+            <p data-cta-desc class="text-sm text-slate-200 mt-1">No app você tem fichas com progressão inteligente e vídeos técnicos para ganhar força sem lesões.</p>
+          </div>
+          <a data-cta-link href="https://treinos.melhorformateam.com" class="shrink-0 inline-flex items-center justify-center rounded-xl bg-brand-500 hover:bg-brand-600 text-white font-bold text-sm px-5 py-3 shadow transition">
+            Acessar App de Treinos →
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <section class="ad-slot hidden rounded-xl border-2 border-dashed border-amber-400/70 bg-amber-50/70 dark:bg-amber-950/20 p-4 text-center" data-ad-slot="middle">
+      <p class="text-xs font-semibold uppercase tracking-wider text-amber-700 dark:text-amber-300">Espaço Google AdSense — Bloco In-Article / Retângulo (336x280)</p>
+      <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">Gerenciado centralmente em <code>tools-config.js</code>.</p>
+    </section>
+
+    <!-- Histórico Local de Referências de 10RM -->
+    <section class="bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-800 p-5 sm:p-6">
+      <div class="flex items-center justify-between gap-2 mb-4">
+        <div>
+          <h3 class="text-base sm:text-lg font-bold">Suas Referências de 10RM Salvas</h3>
+          <p class="text-xs text-slate-500 dark:text-slate-400">Acompanhe sua evolução de força submáxima por exercício.</p>
+        </div>
+        <button id="clearHistoryBtn" type="button"
+          class="hidden text-xs font-semibold text-rose-600 hover:text-rose-700 dark:text-rose-400 px-2.5 py-1 rounded-lg hover:bg-rose-50 dark:hover:bg-rose-950/40 transition">
+          Limpar tudo
+        </button>
+      </div>
+
+      <div id="historyEmpty" class="text-center py-6 px-4 text-sm text-slate-500 dark:text-slate-400 border border-dashed border-slate-200 dark:border-slate-800 rounded-xl">
+        Nenhuma referência salva ainda. Calcule um exercício e clique em <strong>"Salvar Referência de 10RM"</strong>.
+      </div>
+      <div id="historyList" class="space-y-2"></div>
+    </section>
+
+    <section id="relatedToolsSection"></section>
+
+    <!-- FAQ -->
+    <section class="bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-800 p-5 sm:p-6">
+      <h3 class="text-base sm:text-lg font-bold mb-4">Perguntas Frequentes</h3>
+      <div class="divide-y divide-slate-200 dark:divide-slate-800">
+        <div class="py-3">
+          <button type="button" class="faq-btn w-full flex items-center justify-between gap-3 text-left font-semibold text-sm" aria-expanded="false">
+            <span>Por que substituir o teste de 1RM pelo protocolo de 10RM + RIR?</span>
+            <span class="faq-icon text-slate-400 text-lg leading-none shrink-0">+</span>
+          </button>
+          <div class="collapsible">
+            <div class="collapsible-inner">
+              <p class="text-sm text-slate-600 dark:text-slate-400 pt-2 leading-relaxed">
+                O teste de 1RM exige esforço máximo em uma única repetição, elevando o risco de lesão articular/tendínea e picos de pressão arterial. Diretrizes da <strong>ACSM</strong> e <strong>NSCA</strong> recomendam testes submáximos de <strong>8RM a 10RM</strong> (com confiabilidade ICC &gt; 0,90) — e, ao somar o <strong>RIR (Repetições na Reserva)</strong>, você obtém a carga ideal sem sequer precisar chegar à falha.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <div class="py-3">
+          <button type="button" class="faq-btn w-full flex items-center justify-between gap-3 text-left font-semibold text-sm" aria-expanded="false">
+            <span>Como saber quantas Repetições na Reserva (RIR) eu ainda tinha?</span>
+            <span class="faq-icon text-slate-400 text-lg leading-none shrink-0">+</span>
+          </button>
+          <div class="collapsible">
+            <div class="collapsible-inner">
+              <p class="text-sm text-slate-600 dark:text-slate-400 pt-2 leading-relaxed">
+                Observe a velocidade e o controle das últimas 2 repetições. Se o movimento desacelerou visivelmente mas você ainda faria mais 2 reps sem perder a postura, isso é <strong>RIR 2 (RPE 8)</strong> — o ponto de melhor equilíbrio entre resultado e segurança.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <div class="py-3">
+          <button type="button" class="faq-btn w-full flex items-center justify-between gap-3 text-left font-semibold text-sm" aria-expanded="false">
+            <span>Quando devo aumentar a carga nos treinos?</span>
+            <span class="faq-icon text-slate-400 text-lg leading-none shrink-0">+</span>
+          </button>
+          <div class="collapsible">
+            <div class="collapsible-inner">
+              <p class="text-sm text-slate-600 dark:text-slate-400 pt-2 leading-relaxed">
+                Use a <strong>progressão dupla</strong>: quando você conseguir completar o topo da faixa (ex.: 12 repetições) em todas as séries sentindo RIR 3 ou mais com técnica impecável, aumente a carga em 2% a 5% (ou 1 placa/anilhas leves) e volte para a base da faixa (ex.: 10 reps).
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="text-center text-xs text-slate-500 dark:text-slate-400 pb-6">
+      Estimativa educativa baseada em protocolos submáximos (ACSM/NSCA) e escala RIR/RPE (Zourdos &amp; Helms). Priorize sempre técnica, amplitude confortável e orientação profissional.
+    </footer>
+  </main>
+
+  <script src="/tools-config.js?v=3"></script>
+  <script src="/tools-shared.js?v=3"></script>
+  <script>
+    (() => {
+      'use strict';
+      const T = window.MFTools;
+      T.initShell('carga-segura');
+
+      const STORAGE_KEY = 'mf_carga_segura_history_v1';
+      const formEl = document.getElementById('loadForm');
+      const exerciseEl = document.getElementById('exercise');
+      const loadEl = document.getElementById('load');
+      const repsEl = document.getElementById('reps');
+      const rirEl = document.getElementById('rir');
+      const stepEl = document.getElementById('step');
+      const errorBox = document.getElementById('errorBox');
+      const resultSection = document.getElementById('resultSection');
+      const saveHistoryBtn = document.getElementById('saveHistoryBtn');
+      const saveHistoryText = document.getElementById('saveHistoryText');
+      const copyResultBtn = document.getElementById('copyResultBtn');
+      const copyResultText = document.getElementById('copyResultText');
+      const historyListEl = document.getElementById('historyList');
+      const clearHistoryBtn = document.getElementById('clearHistoryBtn');
+
+      let lastResult = null;
+      let isSaved = false;
+      let isConfirmingClear = false;
+      let clearTimer = null;
+
+      function showError(msg) {
+        errorBox.textContent = msg;
+        errorBox.classList.remove('hidden');
+      }
+      function hideError() {
+        errorBox.textContent = '';
+        errorBox.classList.add('hidden');
+      }
+
+      function roundToStep(val, step) {
+        return Math.max(step, Math.round(val / step) * step);
+      }
+
+      // Fator de carga relativo para N repetições efetivas (Reps + RIR)
+      // Combina Epley e Brzycki (convergem exatamente em 0,750 em 10 reps!)
+      function relativeFactor(effectiveReps) {
+        const n = Math.max(1, effectiveReps);
+        const epley = 1 / (1 + n / 30);
+        if (n <= 14) {
+          const brzycki = (37 - n) / 36;
+          return (epley + brzycki) / 2;
+        }
+        return epley;
+      }
+
+      function estimateLoadFor(tenRmBase, targetReps, targetRir, step) {
+        // Converte a partir da base 10RM (fator = 0.750)
+        const ratio = relativeFactor(targetReps + targetRir) / relativeFactor(10);
+        return roundToStep(tenRmBase * ratio, step);
+      }
+
+      formEl.addEventListener('submit', (e) => {
+        e.preventDefault();
+        hideError();
+
+        const exercise = exerciseEl.value.trim() || 'Exercício Geral';
+        const load = T.parseNum(loadEl.value);
+        const reps = T.parseNum(repsEl.value);
+        const rir = parseInt(rirEl.value, 10);
+        const step = parseFloat(stepEl.value);
+
+        if (isNaN(load) || load <= 0 || load > 800) {
+          return showError('Informe uma carga válida em kg (entre 1 e 800 kg).');
+        }
+        if (isNaN(reps) || !Number.isInteger(reps) || reps < 6 || reps > 15) {
+          return showError('Por segurança e precisão do protocolo submáximo, informe entre 6 e 15 repetições controladas.');
+        }
+
+        const effectiveReps = reps + rir;
+        const tenRmExact = load * (relativeFactor(10) / relativeFactor(effectiveReps));
+        const tenRmRounded = roundToStep(tenRmExact, step);
+        const dec = step < 1 ? 1 : 0;
+
+        // Zonas seguras de treino (todas com margem RIR 2 / RPE 8)
+        const zones = [
+          {
+            title: 'Adaptação & Resistência Muscular',
+            repsLabel: '15 reps (RIR 2–3)',
+            low: estimateLoadFor(tenRmExact, 15, 3, step),
+            high: estimateLoadFor(tenRmExact, 15, 2, step),
+            highlight: false
+          },
+          {
+            title: 'Hipertrofia & Longevidade 40+ ⭐',
+            repsLabel: '10–12 reps (RIR 2)',
+            low: estimateLoadFor(tenRmExact, 12, 2, step),
+            high: estimateLoadFor(tenRmExact, 10, 2, step),
+            highlight: true
+          },
+          {
+            title: 'Hipertrofia Forte',
+            repsLabel: '8–10 reps (RIR 2)',
+            low: estimateLoadFor(tenRmExact, 10, 2, step),
+            high: estimateLoadFor(tenRmExact, 8, 2, step),
+            highlight: false
+          },
+          {
+            title: 'Força Controlada (Sem Falha)',
+            repsLabel: '6–8 reps (RIR 2)',
+            low: estimateLoadFor(tenRmExact, 8, 2, step),
+            high: estimateLoadFor(tenRmExact, 6, 2, step),
+            highlight: false
+          }
+        ];
+
+        const formatRange = (a, b) =>
+          a === b ? `${T.formatBR(a, dec)} kg` : `${T.formatBR(Math.min(a, b), dec)}–${T.formatBR(Math.max(a, b), dec)} kg`;
+
+        const sweetSpotText = formatRange(zones[1].low, zones[1].high);
+
+        document.getElementById('rmSubtitle').textContent = `Carga Base de 10RM — ${exercise}`;
+        document.getElementById('tenRmVal').textContent = `${T.formatBR(tenRmRounded, dec)} kg`;
+        document.getElementById('baseNote').textContent = `Baseado em ${T.formatBR(load)} kg × ${reps} reps (RIR ${rir} / RPE ${10 - rir})`;
+        document.getElementById('sweetSpotVal').textContent = sweetSpotText;
+
+        const warnEl = document.getElementById('precisionWarn');
+        if (rir >= 4 || reps > 12) {
+          warnEl.textContent = 'Nota de precisão: séries muito distantes da falha (RIR 4) ou acima de 12 reps têm margem de estimativa um pouco maior. Para refinar, na próxima semana use uma série firme de 8 a 12 reps em RIR 2.';
+          warnEl.classList.remove('hidden');
+        } else {
+          warnEl.classList.add('hidden');
+        }
+
+        document.getElementById('zonesTableBody').innerHTML = zones.map(z => `
+          <tr class="${z.highlight ? 'bg-emerald-50/80 dark:bg-emerald-950/35 font-semibold' : 'bg-white dark:bg-slate-900'}">
+            <td class="py-2.5 px-3 sm:px-4 text-slate-900 dark:text-white">${z.title}</td>
+            <td class="py-2.5 px-3 sm:px-4 text-slate-600 dark:text-slate-300 text-xs sm:text-sm">${z.repsLabel}</td>
+            <td class="py-2.5 px-3 sm:px-4 text-right font-extrabold ${z.highlight ? 'text-emerald-600 dark:text-emerald-400' : 'text-indigo-600 dark:text-indigo-400'} tabular-nums">
+              ${formatRange(z.low, z.high)}
+            </td>
+          </tr>
+        `).join('');
+
+        // Aquecimento seguro baseado na zona principal (10-12 reps)
+        const workRef = (zones[1].low + zones[1].high) / 2;
+        const w1 = roundToStep(workRef * 0.5, step);
+        const w2 = roundToStep(workRef * 0.75, step);
+        document.getElementById('warmupSteps').innerHTML = `
+          <div class="rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 px-3 py-2">
+            <span class="font-bold text-slate-900 dark:text-white">Série 1 (Mobilidade/Ajuste):</span>
+            <span class="text-brand-600 dark:text-brand-400 font-extrabold"> ${T.formatBR(w1, dec)} kg</span> × 8–10 reps leves
+          </div>
+          <div class="rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 px-3 py-2">
+            <span class="font-bold text-slate-900 dark:text-white">Série 2 (Ativação):</span>
+            <span class="text-brand-600 dark:text-brand-400 font-extrabold"> ${T.formatBR(w2, dec)} kg</span> × 5–6 reps (descanso 2 min)
+          </div>
+        `;
+
+        const now = new Date();
+        const dateStr = now.toLocaleDateString('pt-BR');
+        const summaryLines = [
+          `🏋️ Carga Segura (Protocolo 10RM + RIR) — ${exercise} (${dateStr})`,
+          `• Base informada: ${T.formatBR(load)} kg × ${reps} reps (RIR ${rir})`,
+          `• Carga Base de 10RM: ${T.formatBR(tenRmRounded, dec)} kg`,
+          ...zones.map(z => `• ${z.title} (${z.repsLabel}): ${formatRange(z.low, z.high)}`)
+        ];
+        const summaryText = summaryLines.join('\n');
+
+        lastResult = {
+          id: T.generateId(),
+          date: dateStr,
+          exercise,
+          load,
+          reps,
+          rir,
+          tenRm: tenRmRounded,
+          dec,
+          summaryText
+        };
+        isSaved = false;
+        saveHistoryBtn.disabled = false;
+        saveHistoryText.textContent = 'Salvar Referência de 10RM';
+        copyResultText.textContent = 'Copiar Tabela';
+
+        T.renderLeadCaptureBox('leadCaptureBox', {
+          calculatorSlug: 'carga-segura',
+          primaryMetric: `10RM: ${T.formatBR(tenRmRounded, dec)} kg (${exercise})`,
+          summaryText,
+          payload: { exercise, load, reps, rir, tenRm: tenRmRounded, sweetSpot: sweetSpotText },
+          card: {
+            title: `Carga Segura — ${exercise}`,
+            subtitle: `Protocolo 10RM + RIR • ${dateStr}`,
+            heroValue: `${T.formatBR(tenRmRounded, dec)} kg`,
+            heroBadge: 'Carga Base 10RM Estimada',
+            metrics: [
+              { label: 'Hipertrofia 40+ (10–12)', value: sweetSpotText },
+              { label: 'Hipertrofia (8–10)', value: formatRange(zones[2].low, zones[2].high) },
+              { label: 'Resistência (15 reps)', value: formatRange(zones[0].low, zones[0].high) },
+              { label: 'Força Controlada (6–8)', value: formatRange(zones[3].low, zones[3].high) }
+            ],
+            filename: 'avaliacao-carga-segura-10rm'
+          }
+        });
+
+        resultSection.classList.remove('hidden');
+        resultSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+
+      document.getElementById('resetBtn').addEventListener('click', () => {
+        formEl.reset();
+        hideError();
+        lastResult = null;
+        isSaved = false;
+        resultSection.classList.add('hidden');
+      });
+
+      copyResultBtn.addEventListener('click', async () => {
+        if (!lastResult) return;
+        if (await T.copyText(lastResult.summaryText)) {
+          copyResultText.textContent = '✓ Copiado!';
+          setTimeout(() => { copyResultText.textContent = 'Copiar Tabela'; }, 2500);
+        }
+      });
+
+      function getHistory() {
+        const arr = T.safeStorage.getJSON(STORAGE_KEY, []);
+        return Array.isArray(arr) ? arr.filter(i => i && typeof i.tenRm === 'number') : [];
+      }
+      function setHistory(arr) { T.safeStorage.setJSON(STORAGE_KEY, arr); }
+
+      function resetClearConfirm() {
+        isConfirmingClear = false;
+        if (clearTimer) clearTimeout(clearTimer);
+        clearHistoryBtn.textContent = 'Limpar tudo';
+      }
+
+      function renderHistory() {
+        const history = getHistory();
+        const emptyEl = document.getElementById('historyEmpty');
+        resetClearConfirm();
+
+        if (!history.length) {
+          emptyEl.classList.remove('hidden');
+          clearHistoryBtn.classList.add('hidden');
+          historyListEl.innerHTML = '';
+          return;
+        }
+        emptyEl.classList.add('hidden');
+        clearHistoryBtn.classList.remove('hidden');
+
+        historyListEl.innerHTML = [...history].reverse().map(item => `
+          <div class="flex items-center justify-between rounded-xl border border-slate-200 dark:border-slate-800 px-4 py-2.5 text-sm">
+            <div class="flex items-center gap-3 min-w-0">
+              <span class="font-extrabold text-indigo-600 dark:text-indigo-400 text-base tabular-nums shrink-0">${T.formatBR(item.tenRm, item.dec ?? 0)} kg</span>
+              <div class="min-w-0">
+                <p class="font-semibold leading-tight truncate">${T.escapeHtml(item.exercise)} <span class="text-xs font-normal text-slate-500">(10RM)</span></p>
+                <p class="text-[11px] text-slate-500 dark:text-slate-400">${T.formatBR(item.load)} kg × ${item.reps} reps (RIR ${item.rir ?? 2}) • ${T.escapeHtml(item.date)}</p>
+              </div>
+            </div>
+            <button type="button" data-delete-id="${T.escapeHtml(item.id)}"
+              class="text-xs text-slate-400 hover:text-rose-500 px-2 py-1 rounded transition shrink-0" aria-label="Remover referência">✕</button>
+          </div>
+        `).join('');
+      }
+
+      historyListEl.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-delete-id]');
+        if (!btn) return;
+        const id = btn.getAttribute('data-delete-id');
+        setHistory(getHistory().filter(item => String(item.id) !== String(id)));
+        renderHistory();
+      });
+
+      saveHistoryBtn.addEventListener('click', () => {
+        if (!lastResult || isSaved) return;
+        const history = getHistory();
+        history.push({
+          id: lastResult.id,
+          date: lastResult.date,
+          exercise: lastResult.exercise,
+          load: lastResult.load,
+          reps: lastResult.reps,
+          rir: lastResult.rir,
+          tenRm: lastResult.tenRm,
+          dec: lastResult.dec
+        });
+        setHistory(history);
+        isSaved = true;
+        saveHistoryBtn.disabled = true;
+        saveHistoryText.textContent = '✓ Referência Salva';
+        renderHistory();
+      });
+
+      clearHistoryBtn.addEventListener('click', () => {
+        if (!isConfirmingClear) {
+          isConfirmingClear = true;
+          clearHistoryBtn.textContent = 'Confirmar limpeza?';
+          clearTimer = setTimeout(resetClearConfirm, 4000);
+          return;
+        }
+        setHistory([]);
+        renderHistory();
+      });
+
+      renderHistory();
+    })();
+  </script>
+</body>
+</html>

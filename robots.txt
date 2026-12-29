@@ -1,7 +1,9 @@
 User-agent: *
 Allow: /
 
-# Evita indexação duplicada do modo interno para alunos do app
+# Evita indexação duplicada de parâmetros de app e campanhas
 Disallow: /*?modo=app*
+Disallow: /*?origem=*
+Disallow: /*?captacao=*
 
 Sitemap: https://composicaocorporal.melhorformateam.com/sitemap.xml
